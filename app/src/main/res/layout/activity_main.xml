@@ -66,12 +66,10 @@
             android:layout_marginTop="10dp"
             android:background="#000000">
 
-            <ImageView
-                android:id="@+id/ivCameraFeed"
+            <WebView
+                android:id="@+id/webViewCamera"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:scaleType="centerCrop"
-                android:contentDescription="Live Camera Feed" />
+                android:layout_height="match_parent" />
 
             <ProgressBar
                 android:id="@+id/progressBarStream"
@@ -79,19 +77,6 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:indeterminate="true" />
-
-            <TextView
-                android:id="@+id/tvStreamStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center_horizontal"
-                android:layout_marginBottom="10dp"
-                android:background="#80000000"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="Connecting to camera..."
-                android:textColor="#FFFFFF"
-                android:textSize="12sp" />
         </FrameLayout>
 
         <TextView

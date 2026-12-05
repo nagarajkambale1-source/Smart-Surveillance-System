@@ -1,18 +1,17 @@
 package com.example.surveillance_system
 
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -20,12 +19,14 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
-import java.io.BufferedInputStream
-import java.io.ByteArrayOutputStream
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
-    private val client = OkHttpClient()
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(10, TimeUnit.SECONDS)
+        .build()
 
     private lateinit var etServerIp: EditText
     private lateinit var btnSaveIp: Button
@@ -34,12 +35,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvConnection: TextView
     private lateinit var tvPeopleCount: TextView
     private lateinit var tvArmed: TextView
-    private lateinit var ivCameraFeed: ImageView
+    private lateinit var webViewCamera: WebView
     private lateinit var progressBarStream: ProgressBar
-    private lateinit var tvStreamStatus: TextView
 
     private var serverUrl = ""
-    private var streamingJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,9 +51,19 @@ class MainActivity : AppCompatActivity() {
         tvConnection = findViewById(R.id.tvConnection)
         tvPeopleCount = findViewById(R.id.tvPeopleCount)
         tvArmed = findViewById(R.id.tvArmed)
-        ivCameraFeed = findViewById(R.id.ivCameraFeed)
+        webViewCamera = findViewById(R.id.webViewCamera)
         progressBarStream = findViewById(R.id.progressBarStream)
-        tvStreamStatus = findViewById(R.id.tvStreamStatus)
+
+        // Configure WebView for smooth MJPEG streaming
+        webViewCamera.settings.javaScriptEnabled = true
+        webViewCamera.settings.loadWithOverviewMode = true
+        webViewCamera.settings.useWideViewPort = true
+        webViewCamera.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                progressBarStream.visibility = View.GONE
+            }
+        }
 
         val preferences = getSharedPreferences(
             "SmartGuardSettings",
@@ -89,7 +98,7 @@ class MainActivity : AppCompatActivity() {
 
                 Toast.makeText(this, "Server IP saved", Toast.LENGTH_SHORT).show()
                 checkServer()
-                startVideoStreaming()
+                loadVideoStream()
             }
         }
 
@@ -102,12 +111,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         startStatusUpdates()
-        startVideoStreaming()
+        loadVideoStream()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        streamingJob?.cancel()
+    private fun loadVideoStream() {
+        progressBarStream.visibility = View.VISIBLE
+        webViewCamera.loadUrl("$serverUrl/video_feed")
     }
 
     private fun startStatusUpdates() {
@@ -115,81 +124,6 @@ class MainActivity : AppCompatActivity() {
             while (isActive) {
                 checkServer()
                 delay(2000)
-            }
-        }
-    }
-
-    private fun startVideoStreaming() {
-        streamingJob?.cancel()
-        streamingJob = lifecycleScope.launch(Dispatchers.IO) {
-            while (isActive) {
-                try {
-                    withContext(Dispatchers.Main) {
-                        progressBarStream.visibility = View.VISIBLE
-                        tvStreamStatus.text = "Connecting to camera..."
-                        tvStreamStatus.visibility = View.VISIBLE
-                    }
-
-                    val request = Request.Builder()
-                        .url("$serverUrl/video_feed")
-                        .get()
-                        .build()
-
-                    client.newCall(request).execute().use { response ->
-                        if (!response.isSuccessful) {
-                            throw Exception("HTTP ${response.code}")
-                        }
-
-                        val body = response.body ?: throw Exception("Empty response body")
-                        val inputStream = body.byteStream()
-                        val bufferedInput = BufferedInputStream(inputStream)
-
-                        withContext(Dispatchers.Main) {
-                            progressBarStream.visibility = View.GONE
-                            tvStreamStatus.visibility = View.GONE
-                        }
-
-                        // Universal MJPEG parser using JPEG SOI (0xFFD8) and EOI (0xFFD9) markers
-                        val buffer = ByteArrayOutputStream()
-                        var lastByte = -1
-                        var inJpeg = false
-
-                        while (isActive) {
-                            val b = bufferedInput.read()
-                            if (b == -1) break
-
-                            if (!inJpeg) {
-                                if (lastByte == 0xFF && b == 0xD8) {
-                                    inJpeg = true
-                                    buffer.reset()
-                                    buffer.write(0xFF)
-                                    buffer.write(0xD8)
-                                }
-                            } else {
-                                buffer.write(b)
-                                if (lastByte == 0xFF && b == 0xD9) {
-                                    inJpeg = false
-                                    val bytes = buffer.toByteArray()
-                                    val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                                    if (bitmap != null) {
-                                        withContext(Dispatchers.Main) {
-                                            ivCameraFeed.setImageBitmap(bitmap)
-                                        }
-                                    }
-                                    buffer.reset()
-                                }
-                            }
-                            lastByte = b
-                        }
-                    }
-                } catch (e: Exception) {
-                    withContext(Dispatchers.Main) {
-                        progressBarStream.visibility = View.VISIBLE
-                        tvStreamStatus.text = "Camera stream unavailable. Reconnecting..."
-                        tvStreamStatus.visibility = View.VISIBLE
-                    }
-                    delay(3000) // Wait before attempting reconnection
-                }
             }
         }
     }
