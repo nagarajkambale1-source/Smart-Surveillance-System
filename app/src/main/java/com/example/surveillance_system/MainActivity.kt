@@ -2,6 +2,7 @@ package com.example.surveillance_system
 
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -62,9 +63,15 @@ class MainActivity : AppCompatActivity() {
         webViewCamera.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         webViewCamera.settings.mediaPlaybackRequiresUserGesture = false
 
-        webViewCamera.webViewClient = object : WebViewClient() {
-            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                super.onPageStarted(view, url, favicon)
+        webViewCamera.webViewClient = object : WebViewClient() {}
+
+        // Use WebChromeClient to dismiss loading spinner as soon as stream data arrives
+        webViewCamera.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                super.onProgressChanged(view, newProgress)
+                if (newProgress > 20) {
+                    progressBarStream.visibility = View.GONE
+                }
             }
         }
 
@@ -121,9 +128,9 @@ class MainActivity : AppCompatActivity() {
         progressBarStream.visibility = View.VISIBLE
         webViewCamera.loadUrl("$serverUrl/video_feed")
 
-        // Hide loading symbol after stream initializes (since MJPEG infinite streams never trigger onPageFinished)
+        // Fallback safety: hide progress bar after 2 seconds regardless
         lifecycleScope.launch {
-            delay(1500)
+            delay(2000)
             progressBarStream.visibility = View.GONE
         }
     }
