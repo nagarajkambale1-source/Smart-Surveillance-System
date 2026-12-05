@@ -92,32 +92,43 @@
             android:textSize="22sp"
             android:textStyle="bold" />
 
+        <!-- FCM Device Token Section -->
         <TextView
-            android:id="@+id/tvArmed"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:gravity="center"
-            android:padding="16dp"
-            android:background="#E5F5E9"
-            android:text="SECURITY: ARMED"
-            android:textColor="#16803C"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnArm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="ARM SYSTEM" />
+            android:text="FCM DEVICE TOKEN (FOR PYTHON BACKEND)"
+            android:textColor="#17365D"
+            android:textSize="13sp"
+            android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnDisarm"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="DISARM SYSTEM" />
+            android:background="#FFFFFF"
+            android:orientation="horizontal"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/tvFcmToken"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:text="Retrieving FCM token..."
+                android:textColor="#333333"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnCopyToken"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Copy"
+                android:textSize="12sp" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>
