@@ -63,9 +63,8 @@ class MainActivity : AppCompatActivity() {
         webViewCamera.settings.mediaPlaybackRequiresUserGesture = false
 
         webViewCamera.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView?, url: String?) {
-                super.onPageFinished(view, url)
-                progressBarStream.visibility = View.GONE
+            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                super.onPageStarted(view, url, favicon)
             }
         }
 
@@ -121,6 +120,12 @@ class MainActivity : AppCompatActivity() {
     private fun loadVideoStream() {
         progressBarStream.visibility = View.VISIBLE
         webViewCamera.loadUrl("$serverUrl/video_feed")
+
+        // Hide loading symbol after stream initializes (since MJPEG infinite streams never trigger onPageFinished)
+        lifecycleScope.launch {
+            delay(1500)
+            progressBarStream.visibility = View.GONE
+        }
     }
 
     private fun startStatusUpdates() {
