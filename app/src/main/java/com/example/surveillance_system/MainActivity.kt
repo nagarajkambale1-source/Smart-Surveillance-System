@@ -2,6 +2,7 @@ package com.example.surveillance_system
 
 import android.os.Bundle
 import android.view.View
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -54,10 +55,13 @@ class MainActivity : AppCompatActivity() {
         webViewCamera = findViewById(R.id.webViewCamera)
         progressBarStream = findViewById(R.id.progressBarStream)
 
-        // Configure WebView for smooth MJPEG streaming
+        // Configure WebView for smooth MJPEG streaming & HTTP cleartext support
         webViewCamera.settings.javaScriptEnabled = true
         webViewCamera.settings.loadWithOverviewMode = true
         webViewCamera.settings.useWideViewPort = true
+        webViewCamera.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        webViewCamera.settings.mediaPlaybackRequiresUserGesture = false
+
         webViewCamera.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
