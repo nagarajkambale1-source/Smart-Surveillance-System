@@ -124,7 +124,6 @@ class RegisterFaceActivity : AppCompatActivity() {
                 it.setSurfaceProvider(viewFinder.surfaceProvider)
             }
 
-            // Configure ImageCapture for highest quality mode
             imageCapture = ImageCapture.Builder()
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                 .build()
@@ -137,7 +136,7 @@ class RegisterFaceActivity : AppCompatActivity() {
                     this, cameraSelector, preview, imageCapture
                 )
             } catch (exc: Exception) {
-                Log.e("RegisterFace", "Use case binding failed", exc)
+                Log.e("RegisterFace", "Use case binding failed")
             }
         }, ContextCompat.getMainExecutor(this))
     }
@@ -162,14 +161,13 @@ class RegisterFaceActivity : AppCompatActivity() {
             cameraExecutor,
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
-                    Log.e("RegisterFace", "Photo capture failed: ${exc.message}", exc)
+                    Log.e("RegisterFace", "Photo capture failed")
                     runOnUiThread {
-                        Toast.makeText(baseContext, "Capture failed: ${exc.localizedMessage}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(baseContext, "Capture failed", Toast.LENGTH_SHORT).show()
                     }
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    // High-quality optimization: preserve resolution up to 1920px, 92% JPEG quality, EXIF orientation fix
                     optimizeImageFile(photoFile)
 
                     capturedSampleFiles.add(photoFile)
@@ -186,7 +184,6 @@ class RegisterFaceActivity : AppCompatActivity() {
         try {
             val bitmap = BitmapFactory.decodeFile(file.absolutePath) ?: return
 
-            // Handle EXIF orientation correctly so face is upright for YuNet
             val exif = ExifInterface(file.absolutePath)
             val orientation = exif.getAttributeInt(
                 ExifInterface.TAG_ORIENTATION,
@@ -200,7 +197,6 @@ class RegisterFaceActivity : AppCompatActivity() {
                 ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
             }
 
-            // Preserve original resolution up to max 1920px to prevent downscaling facial features
             val width = bitmap.width
             val height = bitmap.height
             val maxDim = maxOf(width, height)
@@ -215,13 +211,12 @@ class RegisterFaceActivity : AppCompatActivity() {
                 bitmap.recycle()
             }
 
-            // Compress as high quality JPEG (92% quality) to preserve YuNet/SFace facial embedding details
             FileOutputStream(file).use { fos ->
                 rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 92, fos)
             }
             rotatedBitmap.recycle()
         } catch (e: Exception) {
-            Log.e("RegisterFace", "High quality image optimization failed", e)
+            Log.e("RegisterFace", "Image optimization failed")
         }
     }
 
@@ -256,7 +251,6 @@ class RegisterFaceActivity : AppCompatActivity() {
             return
         }
 
-        // Calculate total payload size
         var totalBytes = 0L
         for (file in capturedSampleFiles) {
             if (file.exists()) totalBytes += file.length()
@@ -271,10 +265,18 @@ class RegisterFaceActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
         val serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
-        val regToken = prefs.getString("registration_token", "") ?: ""
+        val rawRegToken = prefs.getString("registration_token", "") ?: ""
 
-        if (regToken.isEmpty()) {
+        if (rawRegToken.isEmpty()) {
             Toast.makeText(this, "Registration token not configured in Settings!", Toast.LENGTH_LONG).show()
+            return
+        }
+
+        // Normalize token by removing newline, carriage return, and surrounding whitespace
+        val cleanRegToken = rawRegToken.replace("\r", "").replace("\n", "").trim()
+
+        if (cleanRegToken.contains("\r") || cleanRegToken.contains("\n") || cleanRegToken.contains(" ")) {
+            Toast.makeText(this, "Invalid token format (contains whitespace or line breaks). Please re-enter token in Settings.", Toast.LENGTH_LONG).show()
             return
         }
 
@@ -299,7 +301,7 @@ class RegisterFaceActivity : AppCompatActivity() {
 
                     val request = Request.Builder()
                         .url("$serverUrl/api/register_face")
-                        .addHeader("Authorization", "Bearer $regToken")
+                        .addHeader("Authorization", "Bearer $cleanRegToken")
                         .post(requestBody)
                         .build()
 

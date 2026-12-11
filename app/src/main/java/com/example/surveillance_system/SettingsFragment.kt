@@ -20,6 +20,7 @@ class SettingsFragment : Fragment() {
     private lateinit var btnSaveIp: Button
     private lateinit var etRegToken: EditText
     private lateinit var btnSaveToken: Button
+    private lateinit var btnClearToken: Button
     private lateinit var tvFcmToken: TextView
     private lateinit var btnCopyToken: Button
 
@@ -35,6 +36,7 @@ class SettingsFragment : Fragment() {
         btnSaveIp = view.findViewById(R.id.btnSaveIp)
         etRegToken = view.findViewById(R.id.etRegToken)
         btnSaveToken = view.findViewById(R.id.btnSaveToken)
+        btnClearToken = view.findViewById(R.id.btnClearToken)
         tvFcmToken = view.findViewById(R.id.tvFcmToken)
         btnCopyToken = view.findViewById(R.id.btnCopyToken)
 
@@ -67,11 +69,29 @@ class SettingsFragment : Fragment() {
         }
 
         btnSaveToken.setOnClickListener {
-            val token = etRegToken.text.toString().trim()
+            // Normalize token by stripping newlines, carriage returns, and leading/trailing whitespace
+            val rawToken = etRegToken.text.toString()
+            val cleanToken = rawToken.replace("\r", "").replace("\n", "").trim()
+
+            if (cleanToken.contains("\r") || cleanToken.contains("\n") || cleanToken.contains(" ")) {
+                Toast.makeText(requireContext(), "Invalid token format. Please ensure no spaces or line breaks are included.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
             prefs.edit()
-                .putString("registration_token", token)
+                .putString("registration_token", cleanToken)
                 .apply()
-            Toast.makeText(requireContext(), "Registration token saved securely!", Toast.LENGTH_SHORT).show()
+            
+            etRegToken.setText(cleanToken)
+            Toast.makeText(requireContext(), "Registration token normalized & saved securely!", Toast.LENGTH_SHORT).show()
+        }
+
+        btnClearToken.setOnClickListener {
+            prefs.edit()
+                .remove("registration_token")
+                .apply()
+            etRegToken.setText("")
+            Toast.makeText(requireContext(), "Registration token cleared.", Toast.LENGTH_SHORT).show()
         }
 
         fetchFcmToken()
