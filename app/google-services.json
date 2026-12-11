@@ -1,14 +1,13 @@
 {
   "project_info": {
-    "project_number": "123456789012",
-    "firebase_url": "https://surveillance-system-default-rtdb.firebaseio.com",
-    "project_id": "surveillance-system",
-    "storage_bucket": "surveillance-system.appspot.com"
+    "project_number": "1018902401596",
+    "project_id": "smart-guard-36234",
+    "storage_bucket": "smart-guard-36234.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:123456789012:android:abcdef1234567890",
+        "mobilesdk_app_id": "1:1018902401596:android:7230514b1d8c462ddea939",
         "android_client_info": {
           "package_name": "com.example.surveillance_system"
         }
@@ -16,18 +15,12 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDummyKeyForBuildVerification123456789"
+          "current_key": "AIzaSyBZr1jbgKdSaeb1dlTU6rCvCQZhfCPsyuU"
         }
       ],
       "services": {
-        "analytics_service": {
-          "status": 1
-        },
-        "app_invite_service": {
-          "status": 1
-        },
-        "ads_service": {
-          "status": 1
+        "appinvite_service": {
+          "other_platform_oauth_client": []
         }
       }
     }

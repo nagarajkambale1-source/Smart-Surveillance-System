@@ -2,12 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="cyber_dark_bg">#070B19</color>
-    <color name="cyber_card_bg">#131B31</color>
-    <color name="cyber_card_stroke">#1F3A60</color>
-    <color name="cyber_cyan">#00F0FF</color>
+    <color name="cyber_dark_bg">#0B1220</color>
+    <color name="cyber_sidebar">#101A2B</color>
+    <color name="cyber_card_bg">#151F30</color>
+    <color name="cyber_card_stroke">#1F2937</color>
+    <color name="cyber_cyan">#00C2FF</color>
     <color name="cyber_blue">#0077B6</color>
     <color name="cyber_text_primary">#FFFFFF</color>
-    <color name="cyber_text_secondary">#8D99AE</color>
-    <color name="cyber_input_bg">#0D1528</color>
+    <color name="cyber_text_secondary">#A0AEC0</color>
+    <color name="cyber_input_bg">#101A2B</color>
+    <color name="cyber_green">#10B981</color>
+    <color name="cyber_red">#EF4444</color>
 </resources>

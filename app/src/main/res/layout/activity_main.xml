@@ -1,134 +1,26 @@
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F6FA">
+    android:background="@color/cyber_dark_bg"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <!-- Fragment Container -->
+    <FrameLayout
+        android:id="@+id/fragmentContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Bottom Navigation Bar -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigationView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:background="@color/cyber_sidebar"
+        app:itemIconTint="@color/cyber_cyan"
+        app:itemTextColor="@color/cyber_text_secondary"
+        app:menu="@menu/bottom_nav_menu" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="SMART GUARD"
-            android:textColor="#17365D"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:text="Smart Surveillance Dashboard"
-            android:textColor="#65758B"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/etServerIp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:hint="Laptop IP (e.g. 10.20.21.10)"
-            android:inputType="text"
-            android:singleLine="true" />
-
-        <Button
-            android:id="@+id/btnSaveIp"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Save Server IP" />
-
-        <TextView
-            android:id="@+id/tvConnection"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:padding="12dp"
-            android:background="#E0EAF5"
-            android:text="Server: Not connected"
-            android:textColor="#17365D"
-            android:textSize="15sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="LIVE CAMERA STREAM"
-            android:textColor="#17365D"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="230dp"
-            android:layout_marginTop="10dp"
-            android:background="#000000">
-
-            <WebView
-                android:id="@+id/webViewCamera"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <ProgressBar
-                android:id="@+id/progressBarStream"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:indeterminate="true" />
-        </FrameLayout>
-
-        <TextView
-            android:id="@+id/tvPeopleCount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:gravity="center"
-            android:padding="20dp"
-            android:background="#FFFFFF"
-            android:text="People Now: 0"
-            android:textColor="#17365D"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <!-- FCM Device Token Section -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="FCM DEVICE TOKEN (FOR PYTHON BACKEND)"
-            android:textColor="#17365D"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="#FFFFFF"
-            android:orientation="horizontal"
-            android:padding="12dp">
-
-            <TextView
-                android:id="@+id/tvFcmToken"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="3"
-                android:text="Retrieving FCM token..."
-                android:textColor="#333333"
-                android:textSize="12sp" />
-
-            <Button
-                android:id="@+id/btnCopyToken"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="Copy"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-    </LinearLayout>
-</ScrollView>
+</LinearLayout>

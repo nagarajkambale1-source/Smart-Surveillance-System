@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
@@ -14,7 +15,10 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        // Handle new or refreshed token
+        // Safely store the newly generated token in SharedPreferences
+        val prefs = getSharedPreferences("SmartGuardAuth", Context.MODE_PRIVATE)
+        prefs.edit().putString("latest_fcm_token", token).apply()
+        Log.i("FCM", "New FCM token received and saved securely.")
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
