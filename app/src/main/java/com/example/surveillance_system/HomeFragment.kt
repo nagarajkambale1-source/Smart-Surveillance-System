@@ -1,13 +1,21 @@
 package com.example.surveillance_system
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Button
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -25,11 +33,17 @@ class HomeFragment : Fragment() {
         .readTimeout(5, TimeUnit.SECONDS)
         .build()
 
-    private lateinit var tvConnection: TextView
-    private lateinit var tvStatTotal: TextView
-    private lateinit var tvStatKnown: TextView
-    private lateinit var tvStatUnknown: TextView
-    private lateinit var tvStatAlerts: TextView
+    private lateinit var swipeRefreshLayout: SwipeRefreshLayout
+    private lateinit var tvSystemStatusChip: TextView
+    private lateinit var webViewHeroPreview: WebView
+    private lateinit var btnHeroViewLive: Button
+    private lateinit var tvStatPeopleCount: TextView
+    private lateinit var tvStatKnownCount: TextView
+    private lateinit var tvStatUnknownCount: TextView
+    private lateinit var tvStatRegisteredCount: TextView
+    private lateinit var btnQuickEnroll: Button
+    private lateinit var btnQuickPeople: Button
+    private lateinit var tvSeeAllAlerts: TextView
 
     private var serverUrl = "http://10.20.21.10:5000"
 
@@ -39,16 +53,62 @@ class HomeFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_home, container, false)
 
-        tvConnection = view.findViewById(R.id.tvConnection)
-        tvStatTotal = view.findViewById(R.id.tvStatTotal)
-        tvStatKnown = view.findViewById(R.id.tvStatKnown)
-        tvStatUnknown = view.findViewById(R.id.tvStatUnknown)
-        tvStatAlerts = view.findViewById(R.id.tvStatAlerts)
+        swipeRefreshLayout = view.findViewById(R.id.swipeRefreshLayout)
+        tvSystemStatusChip = view.findViewById(R.id.tvSystemStatusChip)
+        webViewHeroPreview = view.findViewById(R.id.webViewHeroPreview)
+        btnHeroViewLive = view.findViewById(R.id.btnHeroViewLive)
+        tvStatPeopleCount = view.findViewById(R.id.tvStatPeopleCount)
+        tvStatKnownCount = view.findViewById(R.id.tvStatKnownCount)
+        tvStatUnknownCount = view.findViewById(R.id.tvStatUnknownCount)
+        tvStatRegisteredCount = view.findViewById(R.id.tvStatRegisteredCount)
+        btnQuickEnroll = view.findViewById(R.id.btnQuickEnroll)
+        btnQuickPeople = view.findViewById(R.id.btnQuickPeople)
+        tvSeeAllAlerts = view.findViewById(R.id.tvSeeAllAlerts)
+
+        // Configure Hero Preview WebView
+        webViewHeroPreview.settings.javaScriptEnabled = true
+        webViewHeroPreview.settings.loadWithOverviewMode = true
+        webViewHeroPreview.settings.useWideViewPort = true
+        webViewHeroPreview.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        webViewHeroPreview.settings.mediaPlaybackRequiresUserGesture = false
+        webViewHeroPreview.webViewClient = object : WebViewClient() {}
+
+        swipeRefreshLayout.setOnRefreshListener {
+            viewLifecycleOwner.lifecycleScope.launch {
+                loadServerUrl()
+                fetchStatus()
+                fetchRegisteredPeopleCount()
+                swipeRefreshLayout.isRefreshing = false
+            }
+        }
+
+        btnHeroViewLive.setOnClickListener {
+            navigateToTab(R.id.nav_live)
+        }
+
+        btnQuickEnroll.setOnClickListener {
+            val intent = Intent(requireContext(), RegisterFaceActivity::class.java)
+            startActivity(intent)
+        }
+
+        btnQuickPeople.setOnClickListener {
+            navigateToTab(R.id.nav_people)
+        }
+
+        tvSeeAllAlerts.setOnClickListener {
+            navigateToTab(R.id.nav_alerts)
+        }
 
         loadServerUrl()
+        loadHeroPreview()
         startStatusPolling()
 
         return view
+    }
+
+    private fun navigateToTab(itemId: Int) {
+        val bottomNav = requireActivity().findViewById<BottomNavigationView>(R.id.bottomNavigationView)
+        bottomNav.selectedItemId = itemId
     }
 
     private fun loadServerUrl() {
@@ -57,11 +117,17 @@ class HomeFragment : Fragment() {
         serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
     }
 
+    private fun loadHeroPreview() {
+        if (!::webViewHeroPreview.isInitialized) return
+        webViewHeroPreview.loadUrl("$serverUrl/video_feed")
+    }
+
     private fun startStatusPolling() {
         viewLifecycleOwner.lifecycleScope.launch {
             while (isActive) {
                 loadServerUrl()
                 fetchStatus()
+                fetchRegisteredPeopleCount()
                 delay(2000)
             }
         }
@@ -84,24 +150,73 @@ class HomeFragment : Fragment() {
             val json = JSONObject(responseJson)
             val totalCount = json.optInt("count", 0)
             val knownCount = json.optInt("known_count", 0)
-            val unknownCount = json.optInt("unknown_count", totalCount - knownCount)
-            val alertsToday = json.optInt("alerts_today", 0)
+            val unknownCount = json.optInt("unknown_count", (totalCount - knownCount).coerceAtLeast(0))
 
             withContext(Dispatchers.Main) {
-                tvConnection.text = "Server: Connected ($serverUrl)"
-                tvStatTotal.text = totalCount.toString()
-                tvStatKnown.text = knownCount.coerceAtLeast(0).toString()
-                tvStatUnknown.text = unknownCount.coerceAtLeast(0).toString()
-                tvStatAlerts.text = alertsToday.toString()
+                if (isAdded) {
+                    tvSystemStatusChip.text = "● System Online"
+                    tvSystemStatusChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_success)
+                    tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.sg_success))
+
+                    tvStatPeopleCount.text = totalCount.toString()
+                    tvStatKnownCount.text = knownCount.toString()
+                    tvStatUnknownCount.text = unknownCount.toString()
+                }
             }
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                tvConnection.text = "Server: Cannot reach $serverUrl"
-                tvStatTotal.text = "--"
-                tvStatKnown.text = "--"
-                tvStatUnknown.text = "--"
-                tvStatAlerts.text = "--"
+                if (isAdded) {
+                    tvSystemStatusChip.text = "● Backend Unreachable"
+                    tvSystemStatusChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_danger)
+                    tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.sg_danger))
+
+                    tvStatPeopleCount.text = "--"
+                    tvStatKnownCount.text = "--"
+                    tvStatUnknownCount.text = "--"
+                }
             }
+        }
+    }
+
+    private suspend fun fetchRegisteredPeopleCount() {
+        try {
+            val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
+            val regToken = prefs.getString("registration_token", "") ?: ""
+
+            val responseJson = withContext(Dispatchers.IO) {
+                val requestBuilder = Request.Builder()
+                    .url("$serverUrl/api/people")
+                    .get()
+
+                if (regToken.isNotEmpty()) {
+                    requestBuilder.addHeader("Authorization", "Bearer $regToken")
+                }
+
+                client.newCall(requestBuilder.build()).execute().use { response ->
+                    if (!response.isSuccessful) return@withContext "[]"
+                    response.body?.string() ?: "[]"
+                }
+            }
+
+            var count = 0
+            if (responseJson.startsWith("[")) {
+                val jsonArray = org.json.JSONArray(responseJson)
+                count = jsonArray.length()
+            } else if (responseJson.startsWith("{")) {
+                val jsonObj = JSONObject(responseJson)
+                val peopleObj = jsonObj.optJSONObject("people") ?: jsonObj.optJSONObject("profiles")
+                if (peopleObj != null) {
+                    count = peopleObj.length()
+                }
+            }
+
+            withContext(Dispatchers.Main) {
+                if (isAdded) {
+                    tvStatRegisteredCount.text = count.toString()
+                }
+            }
+        } catch (e: Exception) {
+            // Ignore error for registered count fetch
         }
     }
 }

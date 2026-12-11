@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Grid Spacing -->
+    <dimen name="sg_spacing_xs">4dp</dimen>
+    <dimen name="sg_spacing_sm">8dp</dimen>
+    <dimen name="sg_spacing_md">12dp</dimen>
+    <dimen name="sg_spacing_lg">16dp</dimen>
+    <dimen name="sg_spacing_xl">20dp</dimen>
+    <dimen name="sg_spacing_xxl">24dp</dimen>
+    <dimen name="sg_spacing_huge">32dp</dimen>
+
+    <!-- Component Radii -->
+    <dimen name="sg_card_radius">16dp</dimen>
+    <dimen name="sg_button_radius">12dp</dimen>
+    <dimen name="sg_input_radius">12dp</dimen>
+    <dimen name="sg_pill_radius">50dp</dimen>
+
+    <!-- Component Sizes -->
+    <dimen name="sg_button_height">52dp</dimen>
+    <dimen name="sg_input_height">52dp</dimen>
+</resources>

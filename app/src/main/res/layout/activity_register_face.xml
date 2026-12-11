@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cyber_dark_bg"
+    android:background="@color/sg_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -12,134 +12,250 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TextView
+        <!-- Top Step Indicator Header -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="AI FACE ENROLLMENT"
-            android:textColor="@color/cyber_cyan"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingVertical="12dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Capture 20-30 varied samples using the front camera"
-            android:textColor="@color/cyber_text_secondary"
-            android:textSize="13sp" />
-
-        <!-- Person Name Input -->
-        <EditText
-            android:id="@+id/etPersonName"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_input_field"
-            android:hint="Person's Full Name"
-            android:inputType="textPersonName"
-            android:maxLines="1"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/white"
-            android:textColorHint="@color/cyber_text_secondary"
-            android:textSize="15sp" />
-
-        <!-- CameraX Preview Frame -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="320dp"
-            android:layout_marginTop="16dp"
-            android:background="#000000">
-
-            <androidx.camera.view.PreviewView
-                android:id="@+id/viewFinder"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+            <TextView
+                android:id="@+id/tvStep1Indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_sg_pill_success"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="1. Name"
+                android:textColor="@color/sg_success"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="12dp"
-                android:background="#99000000"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:text="Position face clearly • Turn left, right, up, down"
-                android:textColor="@color/white"
-                android:textSize="11sp" />
+                android:paddingHorizontal="8dp"
+                android:text="→"
+                android:textColor="@color/sg_text_secondary" />
 
-            <ProgressBar
-                android:id="@+id/progressBarUpload"
+            <TextView
+                android:id="@+id/tvStep2Indicator"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:indeterminate="true"
-                android:visibility="gone" />
-        </FrameLayout>
-
-        <!-- Sample Counter & Progress -->
-        <TextView
-            android:id="@+id/tvSampleCount"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:text="Samples Captured: 0 / 30"
-            android:textColor="@color/cyber_cyan"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <!-- Action Buttons -->
-        <Button
-            android:id="@+id/btnCaptureSample"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_cyber_button"
-            android:text="CAPTURE SAMPLE"
-            android:textColor="@color/white"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btnClearSamples"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_input_field"
-                android:text="CLEAR"
-                android:textColor="@color/cyber_red"
-                android:textSize="13sp"
+                android:background="@drawable/bg_sg_input"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="2. Capture"
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="12sp"
                 android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnSubmitRegistration"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_cyber_button"
-                android:text="SUBMIT REGISTRATION"
-                android:textColor="@color/white"
-                android:textSize="13sp"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:text="→"
+                android:textColor="@color/sg_text_secondary" />
+
+            <TextView
+                android:id="@+id/tvStep3Indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_sg_input"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="3. Upload"
+                android:textColor="@color/sg_text_secondary"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <Button
+        <!-- STEP 1: Name Input Panel -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/panelStep1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            style="@style/SG.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="STEP 1: PERSON IDENTIFIER"
+                    android:textColor="@color/sg_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Tip: Entering an existing registered name adds more facial samples to update their AI profile."
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="Person's Full Name"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:startIconDrawable="@android:drawable/ic_menu_myplaces"
+                    app:startIconTint="@color/sg_text_secondary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPersonName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPersonName"
+                        android:maxLines="1"
+                        android:textColor="@color/sg_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnStep1Next"
+                    style="@style/SG.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="20dp"
+                    android:text="Continue to Camera Capture →" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- STEP 2: Capture Panel -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/panelStep2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            style="@style/SG.Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="STEP 2: FRONT-CAMERA CAPTURE"
+                    android:textColor="@color/sg_secondary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCaptureGuidance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_sg_pill_success"
+                    android:gravity="center"
+                    android:paddingVertical="6dp"
+                    android:text="Look straight into camera"
+                    android:textColor="@color/sg_success"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <!-- CameraX Preview with Face Guide Oval -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="320dp"
+                    android:layout_marginTop="16dp"
+                    android:background="#000000">
+
+                    <androidx.camera.view.PreviewView
+                        android:id="@+id/viewFinder"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <!-- Oval Overlay -->
+                    <View
+                        android:id="@+id/viewFaceGuideOval"
+                        android:layout_width="220dp"
+                        android:layout_height="280dp"
+                        android:layout_gravity="center"
+                        android:background="@drawable/bg_sg_face_guide_oval" />
+
+                    <ProgressBar
+                        android:id="@+id/progressBarUpload"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:indeterminate="true"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <!-- Counter -->
+                <TextView
+                    android:id="@+id/tvSampleCount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:text="Samples Captured: 0 / 25"
+                    android:textColor="@color/sg_secondary"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <!-- Capture Buttons -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnClearSamples"
+                        style="@style/SG.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:text="Clear"
+                        android:textColor="@color/sg_danger" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCaptureSample"
+                        style="@style/SG.Button.Primary"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="2"
+                        android:layout_marginStart="6dp"
+                        android:text="Capture Sample"
+                        app:icon="@android:drawable/ic_menu_camera" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSubmitRegistration"
+                    style="@style/SG.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:layout_marginTop="12dp"
+                    android:backgroundTint="@color/sg_success"
+                    android:text="Submit Registration →" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
+            style="@style/SG.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_input_field"
-            android:text="BACK"
-            android:textColor="@color/cyber_text_secondary"
-            android:textSize="13sp" />
+            android:layout_marginTop="16dp"
+            android:text="Cancel &amp; Close" />
 
     </LinearLayout>
 </ScrollView>

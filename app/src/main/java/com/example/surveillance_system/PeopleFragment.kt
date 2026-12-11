@@ -3,14 +3,20 @@ package com.example.surveillance_system
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -27,9 +33,17 @@ class PeopleFragment : Fragment() {
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
-    private lateinit var btnOpenRegisterFace: Button
-    private lateinit var tvPeopleList: TextView
-    private lateinit var btnRefreshPeople: Button
+    private lateinit var swipeRefreshPeople: SwipeRefreshLayout
+    private lateinit var etSearchPeople: EditText
+    private lateinit var containerPeopleList: LinearLayout
+    private lateinit var layoutPeopleEmpty: LinearLayout
+    private lateinit var btnEnrollFirst: View
+    private lateinit var fabEnrollFace: ExtendedFloatingActionButton
+
+    private val peopleList = mutableListOf<PersonItem>()
+    private var filterQuery = ""
+
+    data class PersonItem(val name: String, val samples: Int)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -37,18 +51,33 @@ class PeopleFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_people, container, false)
 
-        btnOpenRegisterFace = view.findViewById(R.id.btnOpenRegisterFace)
-        tvPeopleList = view.findViewById(R.id.tvPeopleList)
-        btnRefreshPeople = view.findViewById(R.id.btnRefreshPeople)
+        swipeRefreshPeople = view.findViewById(R.id.swipeRefreshPeople)
+        etSearchPeople = view.findViewById(R.id.etSearchPeople)
+        containerPeopleList = view.findViewById(R.id.containerPeopleList)
+        layoutPeopleEmpty = view.findViewById(R.id.layoutPeopleEmpty)
+        btnEnrollFirst = view.findViewById(R.id.btnEnrollFirst)
+        fabEnrollFace = view.findViewById(R.id.fabEnrollFace)
 
-        btnOpenRegisterFace.setOnClickListener {
+        swipeRefreshPeople.setOnRefreshListener {
+            fetchRegisteredPeople()
+        }
+
+        val openEnrollListener = View.OnClickListener {
             val intent = Intent(requireContext(), RegisterFaceActivity::class.java)
             startActivity(intent)
         }
 
-        btnRefreshPeople.setOnClickListener {
-            fetchRegisteredPeople()
-        }
+        fabEnrollFace.setOnClickListener(openEnrollListener)
+        btnEnrollFirst.setOnClickListener(openEnrollListener)
+
+        etSearchPeople.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                filterQuery = s?.toString()?.trim() ?: ""
+                renderPeopleCards()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
 
         fetchRegisteredPeople()
 
@@ -61,12 +90,12 @@ class PeopleFragment : Fragment() {
     }
 
     private fun fetchRegisteredPeople() {
+        if (::swipeRefreshPeople.isInitialized) swipeRefreshPeople.isRefreshing = true
+
         val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
         val serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
         val regToken = prefs.getString("registration_token", "") ?: ""
-
-        tvPeopleList.text = "Fetching registered people directory..."
 
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -80,59 +109,136 @@ class PeopleFragment : Fragment() {
                     }
 
                     client.newCall(requestBuilder.build()).execute().use { response ->
-                        if (!response.isSuccessful) {
-                            throw Exception("HTTP ${response.code}")
-                        }
+                        if (!response.isSuccessful) throw Exception("HTTP ${response.code}")
                         response.body?.string() ?: "[]"
                     }
                 }
 
-                val sb = StringBuilder()
+                peopleList.clear()
                 try {
                     val jsonArray = JSONArray(responseJson)
-                    if (jsonArray.length() == 0) {
-                        sb.append("No registered people found in database.")
-                    } else {
-                        for (i in 0 until jsonArray.length()) {
-                            val obj = jsonArray.optJSONObject(i)
-                            if (obj != null) {
-                                val name = obj.optString("name", "Unknown")
-                                val samples = obj.optInt("samples", 0)
-                                val lastSeen = obj.optString("last_seen", "N/A")
-                                sb.append("• Name: $name\n  Samples: $samples | Last Seen: $lastSeen\n\n")
-                            } else {
-                                // Maybe it's a string array of names
-                                sb.append("• ${jsonArray.optString(i)}\n")
+                    for (i in 0 until jsonArray.length()) {
+                        val obj = jsonArray.optJSONObject(i)
+                        if (obj != null) {
+                            val name = obj.optString("name", "Unknown")
+                            val samples = obj.optInt("samples", 25)
+                            peopleList.add(PersonItem(name, samples))
+                        } else {
+                            val name = jsonArray.optString(i)
+                            if (name.isNotEmpty()) {
+                                peopleList.add(PersonItem(name, 25))
                             }
                         }
                     }
                 } catch (e: Exception) {
-                    // Try parsing as JSON object if not array
                     val jsonObj = JSONObject(responseJson)
                     val peopleObj = jsonObj.optJSONObject("people") ?: jsonObj.optJSONObject("profiles")
                     if (peopleObj != null) {
                         val keys = peopleObj.keys()
-                        var count = 0
                         while (keys.hasNext()) {
-                            count++
                             val name = keys.next()
-                            sb.append("• Name: $name\n")
+                            val count = peopleObj.optInt(name, 25)
+                            peopleList.add(PersonItem(name, count))
                         }
-                        if (count == 0) sb.append("No profiles found.")
-                    } else {
-                        sb.append(responseJson)
                     }
                 }
 
                 withContext(Dispatchers.Main) {
-                    tvPeopleList.text = sb.toString().trim()
+                    if (isAdded) {
+                        swipeRefreshPeople.isRefreshing = false
+                        renderPeopleCards()
+                    }
                 }
 
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    tvPeopleList.text = "Could not fetch directory: ${e.localizedMessage}\n(Ensure server is reachable and token is configured in Settings)"
+                    if (isAdded) {
+                        swipeRefreshPeople.isRefreshing = false
+                        renderPeopleCards()
+                    }
                 }
             }
+        }
+    }
+
+    private fun renderPeopleCards() {
+        if (!::containerPeopleList.isInitialized) return
+        containerPeopleList.removeAllViews()
+
+        val filtered = peopleList.filter {
+            filterQuery.isEmpty() || it.name.contains(filterQuery, ignoreCase = true)
+        }
+
+        if (filtered.isEmpty()) {
+            layoutPeopleEmpty.visibility = View.VISIBLE
+            return
+        }
+
+        layoutPeopleEmpty.visibility = View.GONE
+
+        for (person in filtered) {
+            val cardView = MaterialCardView(requireContext()).apply {
+                radius = resources.getDimension(R.dimen.sg_card_radius)
+                strokeColor = ContextCompat.getColor(context, R.color.sg_divider)
+                strokeWidth = 2
+                setCardBackgroundColor(ContextCompat.getColor(context, R.color.sg_surface))
+
+                val params = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = 16
+                }
+                layoutParams = params
+            }
+
+            val rowLayout = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(24, 24, 24, 24)
+                gravity = android.view.Gravity.CENTER_VERTICAL
+            }
+
+            // Initials Avatar Circle
+            val avatarView = TextView(requireContext()).apply {
+                val initial = if (person.name.isNotEmpty()) person.name.substring(0, 1).uppercase() else "P"
+                text = initial
+                setTextColor(ContextCompat.getColor(context, R.color.white))
+                textSize = 18f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                gravity = android.view.Gravity.CENTER
+                background = ContextCompat.getDrawable(context, R.drawable.bg_sg_pill_success)
+                val avatarParams = LinearLayout.LayoutParams(96, 96).apply {
+                    marginEnd = 24
+                }
+                layoutParams = avatarParams
+            }
+
+            val textLayout = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val nameView = TextView(requireContext()).apply {
+                text = person.name
+                setTextColor(ContextCompat.getColor(context, R.color.sg_text_primary))
+                textSize = 16f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+            }
+
+            val subtitleView = TextView(requireContext()).apply {
+                text = "${person.samples} face samples enrolled"
+                setTextColor(ContextCompat.getColor(context, R.color.sg_text_secondary))
+                textSize = 13f
+            }
+
+            textLayout.addView(nameView)
+            textLayout.addView(subtitleView)
+
+            rowLayout.addView(avatarView)
+            rowLayout.addView(textLayout)
+            cardView.addView(rowLayout)
+
+            containerPeopleList.addView(cardView)
         }
     }
 }

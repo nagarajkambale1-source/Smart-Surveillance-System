@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.view.View
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -14,6 +16,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 class MainActivity : AppCompatActivity() {
 
     private lateinit var bottomNavigationView: BottomNavigationView
+    private lateinit var btnToolbarSettings: ImageView
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -30,11 +33,16 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         bottomNavigationView = findViewById(R.id.bottomNavigationView)
+        btnToolbarSettings = findViewById(R.id.btnToolbarSettings)
 
         // Request Android 13+ notification permission
         askNotificationPermission()
 
-        // Set default fragment
+        btnToolbarSettings.setOnClickListener {
+            loadFragment(SettingsFragment())
+        }
+
+        // Set default fragment (Dashboard)
         if (savedInstanceState == null) {
             loadFragment(HomeFragment())
         }
@@ -55,10 +63,6 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.nav_alerts -> {
                     loadFragment(AlertsFragment())
-                    true
-                }
-                R.id.nav_settings -> {
-                    loadFragment(SettingsFragment())
                     true
                 }
                 else -> false

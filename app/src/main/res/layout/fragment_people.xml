@@ -1,81 +1,133 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/swipeRefreshPeople"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cyber_dark_bg"
-    android:fillViewport="true">
+    android:background="@color/sg_bg">
 
-    <LinearLayout
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:layout_height="match_parent">
 
-        <TextView
+        <ScrollView
             android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="REGISTERED DIRECTORY"
+                    android:textColor="@color/sg_text_primary"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Enrolled facial biometric database"
+                    android:textColor="@color/sg_text_secondary"
+                    android:textSize="13sp" />
+
+                <!-- Search Bar -->
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="Search personnel..."
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:startIconDrawable="@android:drawable/ic_menu_search"
+                    app:startIconTint="@color/sg_text_secondary">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etSearchPeople"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:textColor="@color/sg_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- People List Container -->
+                <LinearLayout
+                    android:id="@+id/containerPeopleList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical" />
+
+                <!-- Empty State Card -->
+                <LinearLayout
+                    android:id="@+id/layoutPeopleEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="32dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="Empty People List"
+                        android:src="@android:drawable/ic_menu_myplaces"
+                        app:tint="@color/sg_text_secondary" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="No personnel registered yet"
+                        android:textColor="@color/sg_text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Enroll face profiles using the front camera"
+                        android:textColor="@color/sg_text_secondary"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEnrollFirst"
+                        style="@style/SG.Button.Primary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="20dp"
+                        android:text="Enroll First Person"
+                        app:icon="@android:drawable/ic_menu_camera" />
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Extended FAB for Enroll New Face -->
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fabEnrollFace"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="REGISTERED PEOPLE"
-            android:textColor="@color/cyber_cyan"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Enrolled facial biometric database directory"
-            android:textColor="@color/cyber_text_secondary"
-            android:textSize="13sp" />
-
-        <!-- Enroll New Face Button -->
-        <Button
-            android:id="@+id/btnOpenRegisterFace"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_cyber_button"
-            android:text="ENROLL NEW FACE (FRONT CAMERA)"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
+            android:layout_margin="20dp"
+            android:backgroundTint="@color/sg_primary"
+            android:text="Enroll New Face"
             android:textColor="@color/white"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            app:icon="@android:drawable/ic_menu_camera"
+            app:iconTint="@color/white" />
 
-        <!-- Registered People List Card -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="DIRECTORY STATUS &amp; PROFILES"
-                android:textColor="@color/cyber_cyan"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvPeopleList"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Loading registered people directory..."
-                android:textColor="@color/cyber_text_secondary"
-                android:textSize="13sp"
-                android:lineSpacingExtra="4dp" />
-
-            <Button
-                android:id="@+id/btnRefreshPeople"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_input_field"
-                android:text="REFRESH LIST"
-                android:textColor="@color/cyber_cyan"
-                android:textSize="12sp" />
-        </LinearLayout>
-
-    </LinearLayout>
-</ScrollView>
+    </RelativeLayout>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

@@ -3,6 +3,7 @@ package com.example.surveillance_system
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -23,6 +24,7 @@ class SettingsFragment : Fragment() {
     private lateinit var btnClearToken: Button
     private lateinit var tvFcmToken: TextView
     private lateinit var btnCopyToken: Button
+    private lateinit var btnLogout: Button
 
     private var currentFcmToken = ""
 
@@ -39,6 +41,7 @@ class SettingsFragment : Fragment() {
         btnClearToken = view.findViewById(R.id.btnClearToken)
         tvFcmToken = view.findViewById(R.id.tvFcmToken)
         btnCopyToken = view.findViewById(R.id.btnCopyToken)
+        btnLogout = view.findViewById(R.id.btnLogout)
 
         val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         
@@ -69,7 +72,6 @@ class SettingsFragment : Fragment() {
         }
 
         btnSaveToken.setOnClickListener {
-            // Normalize token by stripping newlines, carriage returns, and leading/trailing whitespace
             val rawToken = etRegToken.text.toString()
             val cleanToken = rawToken.replace("\r", "").replace("\n", "").trim()
 
@@ -83,7 +85,7 @@ class SettingsFragment : Fragment() {
                 .apply()
             
             etRegToken.setText(cleanToken)
-            Toast.makeText(requireContext(), "Registration token normalized & saved securely!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Registration token saved successfully!", Toast.LENGTH_SHORT).show()
         }
 
         btnClearToken.setOnClickListener {
@@ -92,6 +94,12 @@ class SettingsFragment : Fragment() {
                 .apply()
             etRegToken.setText("")
             Toast.makeText(requireContext(), "Registration token cleared.", Toast.LENGTH_SHORT).show()
+        }
+
+        btnLogout.setOnClickListener {
+            val intent = Intent(requireContext(), LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
         }
 
         fetchFcmToken()

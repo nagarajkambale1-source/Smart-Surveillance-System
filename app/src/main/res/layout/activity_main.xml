@@ -3,8 +3,32 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/cyber_dark_bg"
+    android:background="@color/sg_bg"
     android:orientation="vertical">
+
+    <!-- Top Toolbar -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/sg_surface"
+        app:logo="@drawable/ic_sg_shield_logo"
+        app:title="SMART GUARD"
+        app:titleTextColor="@color/sg_text_primary"
+        app:subtitle="AI Surveillance"
+        app:subtitleTextColor="@color/sg_text_secondary">
+
+        <ImageView
+            android:id="@+id/btnToolbarSettings"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="end"
+            android:layout_marginEnd="16dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Settings"
+            android:src="@android:drawable/ic_menu_manage"
+            app:tint="@color/sg_secondary" />
+    </com.google.android.material.appbar.MaterialToolbar>
 
     <!-- Fragment Container -->
     <FrameLayout
@@ -13,14 +37,14 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Bottom Navigation Bar -->
+    <!-- Bottom Navigation Bar (4 Tabs) -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavigationView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/cyber_sidebar"
-        app:itemIconTint="@color/cyber_cyan"
-        app:itemTextColor="@color/cyber_text_secondary"
+        android:background="@color/sg_surface"
+        app:itemIconTint="@color/sg_primary"
+        app:itemTextColor="@color/sg_text_secondary"
         app:menu="@menu/bottom_nav_menu" />
 
 </LinearLayout>

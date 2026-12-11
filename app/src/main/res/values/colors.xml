@@ -1,16 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Basic Colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="cyber_dark_bg">#0B1220</color>
-    <color name="cyber_sidebar">#101A2B</color>
-    <color name="cyber_card_bg">#151F30</color>
-    <color name="cyber_card_stroke">#1F2937</color>
-    <color name="cyber_cyan">#00C2FF</color>
-    <color name="cyber_blue">#0077B6</color>
-    <color name="cyber_text_primary">#FFFFFF</color>
-    <color name="cyber_text_secondary">#A0AEC0</color>
+
+    <!-- Smart Guard (SG) Material 3 Design System Palette -->
+    <!-- Dark-first Security Command Center Theme -->
+    <color name="sg_bg">#0B0F17</color>
+    <color name="sg_surface">#121826</color>
+    <color name="sg_surface_elevated">#1A2233</color>
+
+    <!-- Brand Accents -->
+    <color name="sg_primary">#3B82F6</color> <!-- Electric Blue -->
+    <color name="sg_primary_hover">#2563EB</color>
+    <color name="sg_secondary">#22D3EE</color> <!-- Cyan AI Accent -->
+    <color name="sg_secondary_dim">#154E5B</color>
+
+    <!-- Status & Identity Colors -->
+    <color name="sg_success">#22C55E</color> <!-- Green / Known Person -->
+    <color name="sg_success_bg">#143823</color>
+    <color name="sg_danger">#EF4444</color> <!-- Red / Unknown Person & Alerts -->
+    <color name="sg_danger_bg">#3B181A</color>
+    <color name="sg_warning">#F59E0B</color> <!-- Yellow / Warning -->
+    <color name="sg_warning_bg">#3D2C10</color>
+
+    <!-- Typography & Elements -->
+    <color name="sg_text_primary">#F1F5F9</color>
+    <color name="sg_text_secondary">#94A3B8</color>
+    <color name="sg_text_muted">#64748B</color>
+    <color name="sg_divider">#1E293B</color>
+    <color name="sg_input_bg">#101A2B</color>
+    <color name="sg_glass_overlay">#80121826</color>
+
+    <!-- Legacy compatibility mappings -->
+    <color name="cyber_dark_bg">#0B0F17</color>
+    <color name="cyber_sidebar">#121826</color>
+    <color name="cyber_card_bg">#121826</color>
+    <color name="cyber_card_stroke">#1E293B</color>
+    <color name="cyber_cyan">#22D3EE</color>
+    <color name="cyber_blue">#3B82F6</color>
+    <color name="cyber_text_primary">#F1F5F9</color>
+    <color name="cyber_text_secondary">#94A3B8</color>
     <color name="cyber_input_bg">#101A2B</color>
-    <color name="cyber_green">#10B981</color>
+    <color name="cyber_green">#22C55E</color>
     <color name="cyber_red">#EF4444</color>
 </resources>

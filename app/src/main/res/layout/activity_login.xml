@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_login_gradient"
+    android:background="@color/sg_bg"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,222 +13,197 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Top Header Section -->
-        <FrameLayout
+        <!-- Shield Logo -->
+        <ImageView
             android:layout_width="80dp"
             android:layout_height="80dp"
-            android:layout_marginTop="32dp"
-            android:background="@drawable/bg_glass_card">
-
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:layout_gravity="center"
-                android:contentDescription="Shield Logo"
-                android:src="@android:drawable/ic_menu_manage"
-                app:tint="@color/cyber_cyan" />
-        </FrameLayout>
+            android:layout_marginTop="48dp"
+            android:contentDescription="Smart Guard Shield Logo"
+            android:src="@drawable/ic_sg_shield_logo" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:letterSpacing="0.15"
-            android:text="SMART GUARD"
-            android:textColor="@color/cyber_cyan"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:letterSpacing="0.1"
-            android:text="AI-POWERED SMART SURVEILLANCE"
-            android:textColor="@color/cyber_text_secondary"
-            android:textSize="12sp"
+            android:layout_marginTop="20dp"
+            android:text="Welcome back"
+            android:textColor="@color/sg_text_primary"
+            android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Intelligent Protection. Real-Time Security."
-            android:textColor="@color/white"
-            android:textSize="14sp" />
+            android:text="Secure access to your surveillance system"
+            android:textColor="@color/sg_text_secondary"
+            android:textSize="15sp" />
 
-        <!-- Login Form Glass Card -->
-        <LinearLayout
+        <!-- Login Card -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="24dp">
+            android:layout_marginTop="32dp"
+            style="@style/SG.Card">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SECURE LOGIN"
-                android:textColor="@color/cyber_cyan"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <!-- Username Input -->
-            <com.google.android.material.textfield.TextInputLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                app:boxBackgroundMode="none"
-                app:hintEnabled="false">
+                android:orientation="vertical"
+                android:padding="24dp">
 
-                <EditText
-                    android:id="@+id/etUsername"
+                <!-- Inline Error Banner -->
+                <LinearLayout
+                    android:id="@+id/bannerErrorLogin"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_input_field"
-                    android:drawableStart="@android:drawable/ic_menu_myplaces"
-                    android:drawablePadding="12dp"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_sg_pill_danger"
+                    android:orientation="horizontal"
+                    android:padding="12dp"
+                    android:visibility="gone"
+                    android:layout_marginBottom="16dp">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:src="@android:drawable/ic_dialog_alert"
+                        app:tint="@color/sg_danger" />
+
+                    <TextView
+                        android:id="@+id/tvErrorLogin"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="Invalid credentials"
+                        android:textColor="@color/sg_danger"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Username Input -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilUsername"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:hint="Username or Agent ID"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:paddingHorizontal="16dp"
-                    android:textColor="@color/white"
-                    android:textColorHint="@color/cyber_text_secondary"
-                    android:textSize="15sp" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxStrokeColor="@color/sg_primary"
+                    app:hintTextColor="@color/sg_primary"
+                    app:startIconDrawable="@android:drawable/ic_menu_myplaces"
+                    app:startIconTint="@color/sg_text_secondary">
 
-            <!-- Password Input -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                app:boxBackgroundMode="none"
-                app:endIconMode="password_toggle"
-                app:endIconTint="@color/cyber_cyan"
-                app:hintEnabled="false">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etUsername"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:textColor="@color/sg_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <EditText
-                    android:id="@+id/etPassword"
+                <!-- Password Input -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilPassword"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
-                    android:layout_height="50dp"
-                    android:background="@drawable/bg_input_field"
-                    android:drawableStart="@android:drawable/ic_lock_lock"
-                    android:drawablePadding="12dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
                     android:hint="Password"
-                    android:inputType="textPassword"
-                    android:maxLines="1"
-                    android:paddingHorizontal="16dp"
-                    android:textColor="@color/white"
-                    android:textColorHint="@color/cyber_text_secondary"
-                    android:textSize="15sp" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxStrokeColor="@color/sg_primary"
+                    app:endIconMode="password_toggle"
+                    app:endIconTint="@color/sg_secondary"
+                    app:hintTextColor="@color/sg_primary"
+                    app:startIconDrawable="@android:drawable/ic_lock_lock"
+                    app:startIconTint="@color/sg_text_secondary">
 
-            <!-- Remember Me & Forgot Password -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etPassword"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textPassword"
+                        android:maxLines="1"
+                        android:textColor="@color/sg_text_primary" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <CheckBox
-                    android:id="@+id/cbRememberMe"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_centerVertical="true"
-                    android:text="Remember Me"
-                    android:textColor="@color/cyber_text_secondary"
-                    android:textSize="13sp"
-                    android:buttonTint="@color/cyber_cyan" />
-
-                <TextView
-                    android:id="@+id/tvForgotPassword"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:text="Forgot Password?"
-                    android:textColor="@color/cyber_cyan"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <!-- Login Button & Progress -->
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="24dp">
-
-                <Button
-                    android:id="@+id/btnLogin"
+                <!-- Remember Me & Forgot Password -->
+                <RelativeLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/bg_cyber_button"
-                    android:text="LOGIN"
-                    android:textColor="@color/white"
-                    android:textSize="16sp"
-                    android:textStyle="bold"
-                    app:backgroundTint="@null" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp">
 
-                <ProgressBar
-                    android:id="@+id/progressBarLogin"
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
-                    android:layout_gravity="center"
-                    android:indeterminateTint="@color/white"
-                    android:visibility="gone" />
-            </FrameLayout>
+                    <CheckBox
+                        android:id="@+id/cbRememberMe"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:buttonTint="@color/sg_primary"
+                        android:text="Remember me"
+                        android:textColor="@color/sg_text_secondary"
+                        android:textSize="13sp" />
 
-        </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvForgotPassword"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true"
+                        android:layout_centerVertical="true"
+                        android:text="Forgot password?"
+                        android:textColor="@color/sg_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </RelativeLayout>
 
-        <!-- Bottom Section -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:gravity="center"
-            android:orientation="horizontal">
+                <!-- Submit Button -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="24dp">
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1"
-                android:background="#1F3A60" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnLogin"
+                        style="@style/SG.Button.Primary"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:text="Sign In"
+                        android:textSize="16sp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
-                android:text="OR"
-                android:textColor="@color/cyber_text_secondary"
-                android:textSize="12sp" />
+                    <ProgressBar
+                        android:id="@+id/progressBarLogin"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:indeterminateTint="@color/white"
+                        android:visibility="gone" />
+                </FrameLayout>
 
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1"
-                android:background="#1F3A60" />
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <Button
+        <!-- Bottom Action -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegister"
+            style="@style/SG.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_input_field"
-            android:text="REGISTER NEW ACCOUNT"
-            android:textColor="@color/cyber_cyan"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            app:backgroundTint="@null" />
+            android:layout_marginTop="20dp"
+            android:text="Create Agent Account"
+            android:textColor="@color/sg_secondary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="32dp"
             android:layout_marginBottom="24dp"
-            android:text="Securing Your World with Intelligent AI."
-            android:textColor="@color/cyber_text_secondary"
-            android:textSize="11sp" />
+            android:text="Securing Your World with Intelligent AI"
+            android:textColor="@color/sg_text_muted"
+            android:textSize="12sp" />
 
     </LinearLayout>
 </ScrollView>

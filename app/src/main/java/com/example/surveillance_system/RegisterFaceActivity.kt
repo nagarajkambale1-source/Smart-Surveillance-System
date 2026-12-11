@@ -9,6 +9,7 @@ import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import android.os.Bundle
 import android.util.Log
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
@@ -26,6 +27,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,8 +46,19 @@ import java.util.concurrent.TimeUnit
 
 class RegisterFaceActivity : AppCompatActivity() {
 
+    private lateinit var tvStep1Indicator: TextView
+    private lateinit var tvStep2Indicator: TextView
+    private lateinit var tvStep3Indicator: TextView
+
+    private lateinit var panelStep1: MaterialCardView
+    private lateinit var panelStep2: MaterialCardView
+
     private lateinit var etPersonName: EditText
+    private lateinit var btnStep1Next: Button
+
     private lateinit var viewFinder: PreviewView
+    private lateinit var viewFaceGuideOval: View
+    private lateinit var tvCaptureGuidance: TextView
     private lateinit var tvSampleCount: TextView
     private lateinit var btnCaptureSample: Button
     private lateinit var btnClearSamples: Button
@@ -56,6 +69,14 @@ class RegisterFaceActivity : AppCompatActivity() {
     private var imageCapture: ImageCapture? = null
     private lateinit var cameraExecutor: ExecutorService
     private val capturedSampleFiles = mutableListOf<File>()
+
+    private val guidancePrompts = arrayOf(
+        "Look straight into the camera",
+        "Turn your face slightly to the left",
+        "Turn your face slightly to the right",
+        "Tilt your face slightly upward",
+        "Tilt your face slightly downward"
+    )
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
@@ -78,8 +99,19 @@ class RegisterFaceActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register_face)
 
+        tvStep1Indicator = findViewById(R.id.tvStep1Indicator)
+        tvStep2Indicator = findViewById(R.id.tvStep2Indicator)
+        tvStep3Indicator = findViewById(R.id.tvStep3Indicator)
+
+        panelStep1 = findViewById(R.id.panelStep1)
+        panelStep2 = findViewById(R.id.panelStep2)
+
         etPersonName = findViewById(R.id.etPersonName)
+        btnStep1Next = findViewById(R.id.btnStep1Next)
+
         viewFinder = findViewById(R.id.viewFinder)
+        viewFaceGuideOval = findViewById(R.id.viewFaceGuideOval)
+        tvCaptureGuidance = findViewById(R.id.tvCaptureGuidance)
         tvSampleCount = findViewById(R.id.tvSampleCount)
         btnCaptureSample = findViewById(R.id.btnCaptureSample)
         btnClearSamples = findViewById(R.id.btnClearSamples)
@@ -89,13 +121,32 @@ class RegisterFaceActivity : AppCompatActivity() {
 
         cameraExecutor = Executors.newSingleThreadExecutor()
 
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-            startCamera()
-        } else {
-            requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+        btnStep1Next.setOnClickListener {
+            val name = etPersonName.text.toString().trim()
+            if (name.isEmpty()) {
+                etPersonName.error = "Please enter person's name"
+                etPersonName.requestFocus()
+                return@setOnClickListener
+            }
+
+            panelStep1.visibility = View.GONE
+            panelStep2.visibility = View.VISIBLE
+
+            tvStep1Indicator.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_success)
+            tvStep1Indicator.setTextColor(ContextCompat.getColor(this, R.color.sg_success))
+
+            tvStep2Indicator.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_success)
+            tvStep2Indicator.setTextColor(ContextCompat.getColor(this, R.color.sg_success))
+
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                startCamera()
+            } else {
+                requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
         }
 
         btnCaptureSample.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
             takePhotoSample()
         }
 
@@ -110,7 +161,7 @@ class RegisterFaceActivity : AppCompatActivity() {
         btnBack.setOnClickListener {
             finish()
         }
-        
+
         updateSampleCountDisplay()
     }
 
@@ -173,7 +224,8 @@ class RegisterFaceActivity : AppCompatActivity() {
                     capturedSampleFiles.add(photoFile)
                     runOnUiThread {
                         updateSampleCountDisplay()
-                        Toast.makeText(baseContext, "Sample ${capturedSampleFiles.size} captured (High Quality)", Toast.LENGTH_SHORT).show()
+                        val promptIndex = capturedSampleFiles.size % guidancePrompts.size
+                        tvCaptureGuidance.text = guidancePrompts[promptIndex]
                     }
                 }
             }
@@ -226,7 +278,7 @@ class RegisterFaceActivity : AppCompatActivity() {
             if (file.exists()) totalBytes += file.length()
         }
         val sizeMb = totalBytes / (1024f * 1024f)
-        tvSampleCount.text = String.format(Locale.getDefault(), "Samples: %d / 30 (Total: %.2f MB)", capturedSampleFiles.size, sizeMb)
+        tvSampleCount.text = String.format(Locale.getDefault(), "Samples Captured: %d / 25 (Total: %.2f MB)", capturedSampleFiles.size, sizeMb)
     }
 
     private fun clearCapturedSamples() {
@@ -234,8 +286,9 @@ class RegisterFaceActivity : AppCompatActivity() {
             if (file.exists()) file.delete()
         }
         capturedSampleFiles.clear()
+        tvCaptureGuidance.text = guidancePrompts[0]
         updateSampleCountDisplay()
-        Toast.makeText(this, "Samples cleared", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Captured samples cleared", Toast.LENGTH_SHORT).show()
     }
 
     private fun submitRegistration() {
@@ -247,7 +300,7 @@ class RegisterFaceActivity : AppCompatActivity() {
         }
 
         if (capturedSampleFiles.isEmpty()) {
-            Toast.makeText(this, "Please capture at least 5 face samples first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Please capture face samples first", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -258,7 +311,7 @@ class RegisterFaceActivity : AppCompatActivity() {
         val totalMb = totalBytes / (1024f * 1024f)
 
         if (totalBytes > 30 * 1024 * 1024) {
-            Toast.makeText(this, String.format(Locale.getDefault(), "Total upload size (%.1f MB) exceeds the 30 MB limit. Please remove some samples.", totalMb), Toast.LENGTH_LONG).show()
+            Toast.makeText(this, String.format(Locale.getDefault(), "Total upload size (%.1f MB) exceeds 30 MB limit.", totalMb), Toast.LENGTH_LONG).show()
             return
         }
 
@@ -268,17 +321,15 @@ class RegisterFaceActivity : AppCompatActivity() {
         val rawRegToken = prefs.getString("registration_token", "") ?: ""
 
         if (rawRegToken.isEmpty()) {
-            Toast.makeText(this, "Registration token not configured in Settings!", Toast.LENGTH_LONG).show()
+            showErrorDialog("Registration Token Missing", "Registration token is not configured in Settings. Please set your token first.")
             return
         }
 
-        // Normalize token by removing newline, carriage return, and surrounding whitespace
         val cleanRegToken = rawRegToken.replace("\r", "").replace("\n", "").trim()
 
-        if (cleanRegToken.contains("\r") || cleanRegToken.contains("\n") || cleanRegToken.contains(" ")) {
-            Toast.makeText(this, "Invalid token format (contains whitespace or line breaks). Please re-enter token in Settings.", Toast.LENGTH_LONG).show()
-            return
-        }
+        // Switch indicator to Step 3
+        tvStep3Indicator.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_success)
+        tvStep3Indicator.setTextColor(ContextCompat.getColor(this, R.color.sg_success))
 
         progressBarUpload.visibility = View.VISIBLE
         btnSubmitRegistration.isEnabled = false
@@ -307,6 +358,12 @@ class RegisterFaceActivity : AppCompatActivity() {
 
                     client.newCall(request).execute().use { response ->
                         val respBody = response.body?.string() ?: "{}"
+                        if (response.code == 401) {
+                            throw Exception("HTTP 401: Unauthorized Registration Token")
+                        }
+                        if (response.code == 422) {
+                            throw Exception("HTTP 422: Some images were rejected. No clear face was found in the samples.")
+                        }
                         if (!response.isSuccessful) {
                             throw Exception("HTTP ${response.code}: $respBody")
                         }
@@ -324,7 +381,7 @@ class RegisterFaceActivity : AppCompatActivity() {
                 val accepted = json.optInt("accepted", 0)
                 val rejected = json.optInt("rejected", 0)
                 val profileCount = json.optInt("profile_sample_count", accepted)
-                val message = json.optString("message", "Registration complete")
+                val message = json.optString("message", "Registration completed successfully.")
 
                 showResultDialog(status == "success" || accepted > 0, message, accepted, rejected, profileCount)
 
@@ -333,7 +390,15 @@ class RegisterFaceActivity : AppCompatActivity() {
                 btnSubmitRegistration.isEnabled = true
                 btnCaptureSample.isEnabled = true
                 btnClearSamples.isEnabled = true
-                Toast.makeText(this@RegisterFaceActivity, "Registration Error: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
+
+                val errorMsg = e.localizedMessage ?: "Unknown error"
+                if (errorMsg.contains("422")) {
+                    showErrorDialog("Face Quality Rejected (HTTP 422)", "Some captured images were rejected because no clear face was detected. Please ensure good lighting and retake photos.")
+                } else if (errorMsg.contains("401")) {
+                    showErrorDialog("Unauthorized (HTTP 401)", "Invalid or expired Registration Token. Please update your token in Settings.")
+                } else {
+                    showErrorDialog("Registration Failed", errorMsg)
+                }
             }
         }
     }
@@ -345,12 +410,22 @@ class RegisterFaceActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(title)
             .setMessage(details)
-            .setPositiveButton("OK") { dialog, _ ->
+            .setPositiveButton("Done") { dialog, _ ->
                 dialog.dismiss()
                 if (isSuccess) {
                     clearCapturedSamples()
                     finish()
                 }
+            }
+            .show()
+    }
+
+    private fun showErrorDialog(title: String, message: String) {
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("Retake / Retry") { dialog, _ ->
+                dialog.dismiss()
             }
             .show()
     }

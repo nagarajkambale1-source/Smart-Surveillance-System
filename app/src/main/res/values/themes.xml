@@ -1,9 +1,60 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base Application Material 3 Theme -->
     <style name="Base.Theme.Surveillance_system" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <!-- Brand & Accent Colors -->
+        <item name="colorPrimary">@color/sg_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/sg_secondary</item>
+        <item name="colorOnSecondary">@color/sg_bg</item>
+
+        <!-- Background & Surface -->
+        <item name="android:colorBackground">@color/sg_bg</item>
+        <item name="colorSurface">@color/sg_surface</item>
+        <item name="colorOnSurface">@color/sg_text_primary</item>
+        <item name="colorSurfaceVariant">@color/sg_surface_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/sg_text_secondary</item>
+
+        <!-- Status Bar & Navigation Bar -->
+        <item name="android:statusBarColor">@color/sg_bg</item>
+        <item name="android:navigationBarColor">@color/sg_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.Surveillance_system" parent="Base.Theme.Surveillance_system" />
+
+    <!-- Material Card Style -->
+    <style name="SG.Card" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@color/sg_surface</item>
+        <item name="strokeColor">@color/sg_divider</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">@dimen/sg_card_radius</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Elevated Card Style -->
+    <style name="SG.Card.Elevated" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@color/sg_surface_elevated</item>
+        <item name="strokeColor">@color/sg_divider</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">@dimen/sg_card_radius</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <!-- Primary Button Style -->
+    <style name="SG.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/sg_primary</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="cornerRadius">@dimen/sg_button_radius</item>
+        <item name="android:minHeight">@dimen/sg_button_height</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Outlined Button Style -->
+    <style name="SG.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/sg_divider</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/sg_text_primary</item>
+        <item name="cornerRadius">@dimen/sg_button_radius</item>
+        <item name="android:minHeight">@dimen/sg_button_height</item>
+    </style>
 </resources>

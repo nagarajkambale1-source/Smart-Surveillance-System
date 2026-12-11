@@ -3,14 +3,14 @@ package com.example.surveillance_system
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -20,9 +20,11 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var etPassword: EditText
     private lateinit var cbRememberMe: CheckBox
     private lateinit var tvForgotPassword: TextView
-    private lateinit var btnLogin: Button
-    private lateinit var btnRegister: Button
+    private lateinit var btnLogin: MaterialButton
+    private lateinit var btnRegister: MaterialButton
     private lateinit var progressBarLogin: ProgressBar
+    private lateinit var bannerErrorLogin: LinearLayout
+    private lateinit var tvErrorLogin: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +37,8 @@ class LoginActivity : AppCompatActivity() {
         btnLogin = findViewById(R.id.btnLogin)
         btnRegister = findViewById(R.id.btnRegister)
         progressBarLogin = findViewById(R.id.progressBarLogin)
+        bannerErrorLogin = findViewById(R.id.bannerErrorLogin)
+        tvErrorLogin = findViewById(R.id.tvErrorLogin)
 
         val prefs = getSharedPreferences("SmartGuardAuth", MODE_PRIVATE)
         val rememberMe = prefs.getBoolean("remember_me", false)
@@ -45,32 +49,31 @@ class LoginActivity : AppCompatActivity() {
         }
 
         btnLogin.setOnClickListener {
+            bannerErrorLogin.visibility = View.GONE
             val username = etUsername.text.toString().trim()
             val password = etPassword.text.toString().trim()
 
             if (username.isEmpty()) {
-                etUsername.error = "Please enter username or agent ID"
+                showInlineError("Please enter username or Agent ID")
                 etUsername.requestFocus()
                 return@setOnClickListener
             }
 
             if (password.isEmpty()) {
-                etPassword.error = "Please enter password"
+                showInlineError("Please enter password")
                 etPassword.requestFocus()
                 return@setOnClickListener
             }
 
-            // Show loading animation
+            // Show loading state
             btnLogin.isEnabled = false
             btnLogin.text = ""
             progressBarLogin.visibility = View.VISIBLE
 
             lifecycleScope.launch {
-                delay(1000) // simulate secure authentication handshake
+                delay(800) // Simulate secure authentication handshake
 
                 val registeredPass = prefs.getString("reg_pass_$username", null)
-
-                // If registered, check password. Otherwise allow any non-empty credentials for demo/testing or enforce registered check.
                 val isValid = if (registeredPass != null) {
                     password == registeredPass
                 } else {
@@ -79,7 +82,7 @@ class LoginActivity : AppCompatActivity() {
 
                 progressBarLogin.visibility = View.GONE
                 btnLogin.isEnabled = true
-                btnLogin.text = "LOGIN"
+                btnLogin.text = "Sign In"
 
                 if (isValid) {
                     val editor = prefs.edit()
@@ -92,12 +95,11 @@ class LoginActivity : AppCompatActivity() {
                     }
                     editor.apply()
 
-                    Toast.makeText(this@LoginActivity, "Authentication Successful. Welcome Agent.", Toast.LENGTH_SHORT).show()
                     val intent = Intent(this@LoginActivity, MainActivity::class.java)
                     startActivity(intent)
                     finish()
                 } else {
-                    Toast.makeText(this@LoginActivity, "Invalid credentials. Access Denied.", Toast.LENGTH_SHORT).show()
+                    showInlineError("Invalid username or password. Access Denied.")
                 }
             }
         }
@@ -111,5 +113,10 @@ class LoginActivity : AppCompatActivity() {
             val intent = Intent(this, RegisterActivity::class.java)
             startActivity(intent)
         }
+    }
+
+    private fun showInlineError(message: String) {
+        tvErrorLogin.text = message
+        bannerErrorLogin.visibility = View.VISIBLE
     }
 }

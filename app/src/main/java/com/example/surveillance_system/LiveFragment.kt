@@ -6,9 +6,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -32,7 +36,11 @@ class LiveFragment : Fragment() {
 
     private lateinit var webViewCamera: WebView
     private lateinit var progressBarStream: ProgressBar
+    private lateinit var layoutStreamError: LinearLayout
+    private lateinit var btnRetryStream: Button
     private lateinit var tvLivePeopleCount: TextView
+    private lateinit var tvLiveKnownCount: TextView
+    private lateinit var tvLiveUnknownCount: TextView
 
     private var serverUrl = "http://10.20.21.10:5000"
 
@@ -44,7 +52,11 @@ class LiveFragment : Fragment() {
 
         webViewCamera = view.findViewById(R.id.webViewCamera)
         progressBarStream = view.findViewById(R.id.progressBarStream)
+        layoutStreamError = view.findViewById(R.id.layoutStreamError)
+        btnRetryStream = view.findViewById(R.id.btnRetryStream)
         tvLivePeopleCount = view.findViewById(R.id.tvLivePeopleCount)
+        tvLiveKnownCount = view.findViewById(R.id.tvLiveKnownCount)
+        tvLiveUnknownCount = view.findViewById(R.id.tvLiveUnknownCount)
 
         loadServerUrl()
 
@@ -54,14 +66,33 @@ class LiveFragment : Fragment() {
         webViewCamera.settings.useWideViewPort = true
         webViewCamera.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         webViewCamera.settings.mediaPlaybackRequiresUserGesture = false
-        webViewCamera.webViewClient = object : WebViewClient() {}
+
+        webViewCamera.webViewClient = object : WebViewClient() {
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                super.onReceivedError(view, request, error)
+                if (request?.isForMainFrame == true) {
+                    layoutStreamError.visibility = View.VISIBLE
+                }
+            }
+        }
+
         webViewCamera.webChromeClient = object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
                 super.onProgressChanged(view, newProgress)
                 if (newProgress > 20) {
                     progressBarStream.visibility = View.GONE
+                    layoutStreamError.visibility = View.GONE
                 }
             }
+        }
+
+        btnRetryStream.setOnClickListener {
+            layoutStreamError.visibility = View.GONE
+            loadVideoStream()
         }
 
         loadVideoStream()
@@ -85,6 +116,7 @@ class LiveFragment : Fragment() {
     private fun loadVideoStream() {
         if (!::webViewCamera.isInitialized) return
         progressBarStream.visibility = View.VISIBLE
+        layoutStreamError.visibility = View.GONE
         webViewCamera.loadUrl("$serverUrl/video_feed")
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -114,16 +146,22 @@ class LiveFragment : Fragment() {
 
                     val json = JSONObject(responseJson)
                     val count = json.optInt("count", 0)
+                    val knownCount = json.optInt("known_count", 0)
+                    val unknownCount = json.optInt("unknown_count", (count - knownCount).coerceAtLeast(0))
 
                     withContext(Dispatchers.Main) {
-                        if (::tvLivePeopleCount.isInitialized) {
-                            tvLivePeopleCount.text = "People Now: $count"
+                        if (isAdded) {
+                            tvLivePeopleCount.text = "Detected: $count"
+                            tvLiveKnownCount.text = "Known: $knownCount"
+                            tvLiveUnknownCount.text = "Unknown: $unknownCount"
                         }
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        if (::tvLivePeopleCount.isInitialized) {
-                            tvLivePeopleCount.text = "People Now: -- (Offline)"
+                        if (isAdded) {
+                            tvLivePeopleCount.text = "Detected: --"
+                            tvLiveKnownCount.text = "Known: --"
+                            tvLiveUnknownCount.text = "Unknown: --"
                         }
                     }
                 }
