@@ -27,7 +27,19 @@
             android:textColor="@color/cyber_text_secondary"
             android:textSize="13sp" />
 
-        <!-- Security Notice Card -->
+        <!-- Enroll New Face Button -->
+        <Button
+            android:id="@+id/btnOpenRegisterFace"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_cyber_button"
+            android:text="ENROLL NEW FACE (FRONT CAMERA)"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <!-- Registered People List Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -39,45 +51,30 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="FACE ENROLLMENT NOTICE"
+                android:text="DIRECTORY STATUS &amp; PROFILES"
                 android:textColor="@color/cyber_cyan"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvPeopleList"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="For security and encryption reasons, new face registration must be performed securely on the laptop browser.\n\nTo enroll new personnel, open your laptop browser at:\nhttp://[Your-Laptop-IP]:5000/face_registration"
+                android:text="Loading registered people directory..."
                 android:textColor="@color/cyber_text_secondary"
                 android:textSize="13sp"
                 android:lineSpacingExtra="4dp" />
-        </LinearLayout>
 
-        <!-- Personnel Summary -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_glass_card"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="ENROLLED DIRECTORY STATUS"
+            <Button
+                android:id="@+id/btnRefreshPeople"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_input_field"
+                android:text="REFRESH LIST"
                 android:textColor="@color/cyber_cyan"
-                android:textSize="15sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="• Biometric Database: Synchronized\n• Raw Embeddings: Encrypted &amp; Secured\n• Recognition Engine: FaceNet Active"
-                android:textColor="@color/cyber_text_secondary"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
     </LinearLayout>

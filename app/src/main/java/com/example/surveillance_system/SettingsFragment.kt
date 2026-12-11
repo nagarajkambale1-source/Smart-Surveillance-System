@@ -18,6 +18,8 @@ class SettingsFragment : Fragment() {
 
     private lateinit var etServerIp: EditText
     private lateinit var btnSaveIp: Button
+    private lateinit var etRegToken: EditText
+    private lateinit var btnSaveToken: Button
     private lateinit var tvFcmToken: TextView
     private lateinit var btnCopyToken: Button
 
@@ -31,12 +33,18 @@ class SettingsFragment : Fragment() {
 
         etServerIp = view.findViewById(R.id.etServerIp)
         btnSaveIp = view.findViewById(R.id.btnSaveIp)
+        etRegToken = view.findViewById(R.id.etRegToken)
+        btnSaveToken = view.findViewById(R.id.btnSaveToken)
         tvFcmToken = view.findViewById(R.id.tvFcmToken)
         btnCopyToken = view.findViewById(R.id.btnCopyToken)
 
         val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
+        
         val savedIp = prefs.getString("server_ip", "10.20.21.10")
         etServerIp.setText(savedIp)
+
+        val savedToken = prefs.getString("registration_token", "")
+        etRegToken.setText(savedToken)
 
         btnSaveIp.setOnClickListener {
             val enteredIp = etServerIp.text.toString().trim()
@@ -56,6 +64,14 @@ class SettingsFragment : Fragment() {
 
                 Toast.makeText(requireContext(), "Server configuration saved successfully!", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        btnSaveToken.setOnClickListener {
+            val token = etRegToken.text.toString().trim()
+            prefs.edit()
+                .putString("registration_token", token)
+                .apply()
+            Toast.makeText(requireContext(), "Registration token saved securely!", Toast.LENGTH_SHORT).show()
         }
 
         fetchFcmToken()

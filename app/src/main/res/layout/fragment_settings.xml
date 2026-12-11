@@ -23,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Configure server endpoint and Firebase integration"
+            android:text="Configure server endpoint, registration token &amp; Firebase"
             android:textColor="@color/cyber_text_secondary"
             android:textSize="13sp" />
 
@@ -65,6 +65,49 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_cyber_button"
                 android:text="SAVE &amp; TEST CONNECTION"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Registration Token Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_glass_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="FACE REGISTRATION TOKEN (BEARER)"
+                android:textColor="@color/cyber_cyan"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/etRegToken"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_input_field"
+                android:hint="Enter Flask REGISTRATION_TOKEN"
+                android:inputType="textPassword"
+                android:maxLines="1"
+                android:paddingHorizontal="16dp"
+                android:textColor="@color/white"
+                android:textColorHint="@color/cyber_text_secondary"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btnSaveToken"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_cyber_button"
+                android:text="SAVE REGISTRATION TOKEN"
                 android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold" />
