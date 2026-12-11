@@ -133,10 +133,10 @@ class RegisterFaceActivity : AppCompatActivity() {
             panelStep2.visibility = View.VISIBLE
 
             tvStep1Indicator.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_success)
-            tvStep1Indicator.setTextColor(ContextCompat.getColor(this, R.color.sg_success))
+            tvStep1Indicator.setTextColor(ContextCompat.getColor(this, R.color.success))
 
             tvStep2Indicator.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_success)
-            tvStep2Indicator.setTextColor(ContextCompat.getColor(this, R.color.sg_success))
+            tvStep2Indicator.setTextColor(ContextCompat.getColor(this, R.color.success))
 
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
                 startCamera()
@@ -329,7 +329,7 @@ class RegisterFaceActivity : AppCompatActivity() {
 
         // Switch indicator to Step 3
         tvStep3Indicator.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_success)
-        tvStep3Indicator.setTextColor(ContextCompat.getColor(this, R.color.sg_success))
+        tvStep3Indicator.setTextColor(ContextCompat.getColor(this, R.color.success))
 
         progressBarUpload.visibility = View.VISIBLE
         btnSubmitRegistration.isEnabled = false

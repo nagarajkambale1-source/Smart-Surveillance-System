@@ -4,7 +4,7 @@
     android:id="@+id/swipeRefreshLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/sg_bg">
+    android:background="@color/bg_base">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -29,21 +29,19 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvGreeting"
+                        style="@style/SG.Text.Title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Welcome, Officer"
-                        android:textColor="@color/sg_text_primary"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:text="Good evening, Officer" />
 
                     <TextView
                         android:id="@+id/tvHeaderDateTime"
+                        style="@style/SG.Text.Overline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="AI Security Command Center"
-                        android:textColor="@color/sg_text_secondary"
-                        android:textSize="13sp" />
+                        android:text="AI Security Command Center" />
                 </LinearLayout>
 
                 <!-- Status Chip -->
@@ -56,13 +54,13 @@
                     android:background="@drawable/bg_sg_pill_success"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="6dp"
-                    android:text="● System Online"
-                    android:textColor="@color/sg_success"
+                    android:text="● All systems operational"
+                    android:textColor="@color/success"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </RelativeLayout>
 
-            <!-- Hero Live Feed Card -->
+            <!-- Hero Live Feed Card (16:9) -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -80,12 +78,10 @@
                         android:layout_height="wrap_content">
 
                         <TextView
+                            style="@style/SG.Text.Title"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Main Entrance Camera"
-                            android:textColor="@color/sg_text_primary"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:text="Laptop Camera · Main" />
 
                         <!-- LIVE Badge -->
                         <TextView
@@ -96,15 +92,15 @@
                             android:paddingHorizontal="10dp"
                             android:paddingVertical="4dp"
                             android:text="● LIVE"
-                            android:textColor="@color/sg_danger"
+                            android:textColor="@color/danger"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </RelativeLayout>
 
-                    <!-- Preview Frame -->
+                    <!-- Preview Frame 16:9 -->
                     <FrameLayout
                         android:layout_width="match_parent"
-                        android:layout_height="180dp"
+                        android:layout_height="190dp"
                         android:layout_marginTop="12dp"
                         android:background="#000000">
 
@@ -120,7 +116,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:layout_marginTop="12dp"
-                        android:text="View Live Feed"
+                        android:text="Open live view"
                         app:icon="@android:drawable/ic_menu_camera" />
 
                 </LinearLayout>
@@ -130,14 +126,14 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:orientation="horizontal">
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="6dp"
                     style="@style/SG.Card">
 
                     <LinearLayout
@@ -147,22 +143,18 @@
                         android:padding="16dp">
 
                         <TextView
+                            style="@style/SG.Text.Overline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="PEOPLE NOW"
-                            android:textColor="@color/sg_text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:text="People Now" />
 
                         <TextView
                             android:id="@+id/tvStatPeopleCount"
+                            style="@style/SG.Text.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:text="0"
-                            android:textColor="@color/sg_text_primary"
-                            android:textSize="26sp"
-                            android:textStyle="bold" />
+                            android:layout_marginTop="6dp"
+                            android:text="0" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -170,7 +162,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     style="@style/SG.Card">
 
                     <LinearLayout
@@ -180,22 +172,19 @@
                         android:padding="16dp">
 
                         <TextView
+                            style="@style/SG.Text.Overline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="KNOWN FACES"
-                            android:textColor="@color/sg_text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:text="Known Faces" />
 
                         <TextView
                             android:id="@+id/tvStatKnownCount"
+                            style="@style/SG.Text.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="6dp"
                             android:text="0"
-                            android:textColor="@color/sg_success"
-                            android:textSize="26sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/success" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -210,7 +199,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginEnd="8dp"
+                    android:layout_marginEnd="6dp"
                     style="@style/SG.Card">
 
                     <LinearLayout
@@ -220,22 +209,19 @@
                         android:padding="16dp">
 
                         <TextView
+                            style="@style/SG.Text.Overline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="UNKNOWN FACES"
-                            android:textColor="@color/sg_text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:text="Unknown Faces" />
 
                         <TextView
                             android:id="@+id/tvStatUnknownCount"
+                            style="@style/SG.Text.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="6dp"
                             android:text="0"
-                            android:textColor="@color/sg_danger"
-                            android:textSize="26sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/danger" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -243,7 +229,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     style="@style/SG.Card">
 
                     <LinearLayout
@@ -253,35 +239,30 @@
                         android:padding="16dp">
 
                         <TextView
+                            style="@style/SG.Text.Overline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="REGISTERED"
-                            android:textColor="@color/sg_text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
+                            android:text="Registered" />
 
                         <TextView
                             android:id="@+id/tvStatRegisteredCount"
+                            style="@style/SG.Text.Display"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
+                            android:layout_marginTop="6dp"
                             android:text="0"
-                            android:textColor="@color/sg_secondary"
-                            android:textSize="26sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/brand_glow" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <!-- Quick Actions -->
+            <!-- Quick Actions 3 Tiles -->
             <TextView
+                style="@style/SG.Text.Overline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="Quick Actions"
-                android:textColor="@color/sg_text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:text="Quick Actions" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -295,9 +276,9 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:layout_marginEnd="6dp"
-                    android:text="Enroll Face"
-                    android:textSize="12sp"
+                    android:layout_marginEnd="4dp"
+                    android:text="Enroll face"
+                    android:textSize="11sp"
                     app:icon="@android:drawable/ic_menu_camera" />
 
                 <com.google.android.material.button.MaterialButton
@@ -306,34 +287,43 @@
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
-                    android:layout_marginStart="6dp"
-                    android:text="View People"
-                    android:textSize="12sp"
+                    android:layout_marginHorizontal="4dp"
+                    android:text="Directory"
+                    android:textSize="11sp"
                     app:icon="@android:drawable/ic_menu_myplaces" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnQuickSettings"
+                    style="@style/SG.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:text="Settings"
+                    android:textSize="11sp"
+                    app:icon="@android:drawable/ic_menu_manage" />
             </LinearLayout>
 
-            <!-- Recent Alerts -->
+            <!-- Recent Alerts Section -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp">
 
                 <TextView
+                    style="@style/SG.Text.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Recent Alerts"
-                    android:textColor="@color/sg_text_primary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:text="Recent Alerts" />
 
                 <TextView
                     android:id="@+id/tvSeeAllAlerts"
+                    style="@style/SG.Text.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:text="See all →"
-                    android:textColor="@color/sg_secondary"
-                    android:textSize="13sp"
+                    android:textColor="@color/brand_glow"
                     android:textStyle="bold" />
             </RelativeLayout>
 
@@ -352,11 +342,10 @@
 
                     <TextView
                         android:id="@+id/tvRecentAlertsEmpty"
+                        style="@style/SG.Text.Body"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="All clear. No intrusion alerts recorded today."
-                        android:textColor="@color/sg_text_secondary"
-                        android:textSize="13sp" />
+                        android:text="All clear. No unknown visitors recorded today." />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

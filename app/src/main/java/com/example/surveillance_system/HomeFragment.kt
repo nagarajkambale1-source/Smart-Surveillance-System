@@ -43,6 +43,7 @@ class HomeFragment : Fragment() {
     private lateinit var tvStatRegisteredCount: TextView
     private lateinit var btnQuickEnroll: Button
     private lateinit var btnQuickPeople: Button
+    private lateinit var btnQuickSettings: Button
     private lateinit var tvSeeAllAlerts: TextView
 
     private var serverUrl = "http://10.20.21.10:5000"
@@ -63,6 +64,7 @@ class HomeFragment : Fragment() {
         tvStatRegisteredCount = view.findViewById(R.id.tvStatRegisteredCount)
         btnQuickEnroll = view.findViewById(R.id.btnQuickEnroll)
         btnQuickPeople = view.findViewById(R.id.btnQuickPeople)
+        btnQuickSettings = view.findViewById(R.id.btnQuickSettings)
         tvSeeAllAlerts = view.findViewById(R.id.tvSeeAllAlerts)
 
         // Configure Hero Preview WebView
@@ -93,6 +95,10 @@ class HomeFragment : Fragment() {
 
         btnQuickPeople.setOnClickListener {
             navigateToTab(R.id.nav_people)
+        }
+
+        btnQuickSettings.setOnClickListener {
+            (requireActivity() as? MainActivity)?.loadFragment(SettingsFragment())
         }
 
         tvSeeAllAlerts.setOnClickListener {
@@ -154,9 +160,9 @@ class HomeFragment : Fragment() {
 
             withContext(Dispatchers.Main) {
                 if (isAdded) {
-                    tvSystemStatusChip.text = "● System Online"
+                    tvSystemStatusChip.text = "● All systems operational"
                     tvSystemStatusChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_success)
-                    tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.sg_success))
+                    tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.success))
 
                     tvStatPeopleCount.text = totalCount.toString()
                     tvStatKnownCount.text = knownCount.toString()
@@ -166,9 +172,9 @@ class HomeFragment : Fragment() {
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
                 if (isAdded) {
-                    tvSystemStatusChip.text = "● Backend Unreachable"
+                    tvSystemStatusChip.text = "● Backend offline"
                     tvSystemStatusChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_danger)
-                    tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.sg_danger))
+                    tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.danger))
 
                     tvStatPeopleCount.text = "--"
                     tvStatKnownCount.text = "--"

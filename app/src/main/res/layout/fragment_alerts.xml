@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/sg_bg"
+    android:background="@color/bg_base"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,20 +13,50 @@
         android:padding="20dp">
 
         <TextView
+            style="@style/SG.Text.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SECURITY ALERTS"
-            android:textColor="@color/sg_text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:text="Alerts" />
 
         <TextView
+            style="@style/SG.Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Intrusion alerts (>60s continuous unknown presence)"
-            android:textColor="@color/sg_text_secondary"
-            android:textSize="13sp" />
+            android:text="Security intrusion logs (>60s continuous unknown presence)" />
+
+        <!-- Segmented Filter Control -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_sg_card"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/btnFilterAllAlerts"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_sg_button_primary"
+                android:gravity="center"
+                android:text="All"
+                android:textColor="@color/white"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnFilterUnreadAlerts"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="Unread"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <!-- Alerts Container -->
         <LinearLayout
@@ -50,25 +80,23 @@
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:contentDescription="All Clear Shield"
-                android:src="@drawable/ic_sg_shield_logo" />
+                android:src="@drawable/ic_sg_brand_logo" />
 
             <TextView
+                style="@style/SG.Text.Title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="All Clear, No Alerts"
-                android:textColor="@color/sg_success"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:text="All clear. No unknown visitors."
+                android:textColor="@color/success" />
 
             <TextView
+                style="@style/SG.Text.Body"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:gravity="center"
-                android:text="No unauthorized intrusions recorded. Real-time monitoring is active."
-                android:textColor="@color/sg_text_secondary"
-                android:textSize="13sp" />
+                android:text="No unauthorized intrusions recorded today. Real-time monitoring is active." />
         </LinearLayout>
 
     </LinearLayout>

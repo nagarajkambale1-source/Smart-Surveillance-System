@@ -178,10 +178,10 @@ class PeopleFragment : Fragment() {
 
         for (person in filtered) {
             val cardView = MaterialCardView(requireContext()).apply {
-                radius = resources.getDimension(R.dimen.sg_card_radius)
-                strokeColor = ContextCompat.getColor(context, R.color.sg_divider)
+                radius = resources.getDimension(R.dimen.radius_card)
+                strokeColor = ContextCompat.getColor(context, R.color.stroke_subtle)
                 strokeWidth = 2
-                setCardBackgroundColor(ContextCompat.getColor(context, R.color.sg_surface))
+                setCardBackgroundColor(ContextCompat.getColor(context, R.color.bg_surface))
 
                 val params = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -220,14 +220,14 @@ class PeopleFragment : Fragment() {
 
             val nameView = TextView(requireContext()).apply {
                 text = person.name
-                setTextColor(ContextCompat.getColor(context, R.color.sg_text_primary))
+                setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 textSize = 16f
                 setTypeface(null, android.graphics.Typeface.BOLD)
             }
 
             val subtitleView = TextView(requireContext()).apply {
                 text = "${person.samples} face samples enrolled"
-                setTextColor(ContextCompat.getColor(context, R.color.sg_text_secondary))
+                setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
                 textSize = 13f
             }
 

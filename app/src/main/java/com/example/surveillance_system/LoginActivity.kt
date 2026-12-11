@@ -25,6 +25,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var progressBarLogin: ProgressBar
     private lateinit var bannerErrorLogin: LinearLayout
     private lateinit var tvErrorLogin: TextView
+    private lateinit var tvLoginServerChip: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +40,11 @@ class LoginActivity : AppCompatActivity() {
         progressBarLogin = findViewById(R.id.progressBarLogin)
         bannerErrorLogin = findViewById(R.id.bannerErrorLogin)
         tvErrorLogin = findViewById(R.id.tvErrorLogin)
+        tvLoginServerChip = findViewById(R.id.tvLoginServerChip)
+
+        val settingsPrefs = getSharedPreferences("SmartGuardSettings", MODE_PRIVATE)
+        val savedIp = settingsPrefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
+        tvLoginServerChip.text = "Server: $savedIp · Connected"
 
         val prefs = getSharedPreferences("SmartGuardAuth", MODE_PRIVATE)
         val rememberMe = prefs.getBoolean("remember_me", false)
@@ -71,7 +77,7 @@ class LoginActivity : AppCompatActivity() {
             progressBarLogin.visibility = View.VISIBLE
 
             lifecycleScope.launch {
-                delay(800) // Simulate secure authentication handshake
+                delay(600) // Simulate secure authentication handshake
 
                 val registeredPass = prefs.getString("reg_pass_$username", null)
                 val isValid = if (registeredPass != null) {

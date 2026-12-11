@@ -45,6 +45,7 @@ dependencies {
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("androidx.core:core-splashscreen:1.0.1")
 
     // Firebase BoM and Messaging
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))

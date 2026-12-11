@@ -2,59 +2,104 @@
     <!-- Base Application Material 3 Theme -->
     <style name="Base.Theme.Surveillance_system" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Brand & Accent Colors -->
-        <item name="colorPrimary">@color/sg_primary</item>
+        <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorSecondary">@color/sg_secondary</item>
-        <item name="colorOnSecondary">@color/sg_bg</item>
+        <item name="colorSecondary">@color/brand_glow</item>
+        <item name="colorOnSecondary">@color/bg_base</item>
 
         <!-- Background & Surface -->
-        <item name="android:colorBackground">@color/sg_bg</item>
-        <item name="colorSurface">@color/sg_surface</item>
-        <item name="colorOnSurface">@color/sg_text_primary</item>
-        <item name="colorSurfaceVariant">@color/sg_surface_elevated</item>
-        <item name="colorOnSurfaceVariant">@color/sg_text_secondary</item>
+        <item name="android:colorBackground">@color/bg_base</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">@color/bg_elevated</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
 
         <!-- Status Bar & Navigation Bar -->
-        <item name="android:statusBarColor">@color/sg_bg</item>
-        <item name="android:navigationBarColor">@color/sg_surface</item>
+        <item name="android:statusBarColor">@color/bg_base</item>
+        <item name="android:navigationBarColor">@color/bg_surface</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.Surveillance_system" parent="Base.Theme.Surveillance_system" />
 
-    <!-- Material Card Style -->
+    <!-- Base Style Root for AAPT dot notation hierarchy -->
+    <style name="SG" />
+
+    <!-- Material Card Style (20dp corner radius, 1dp subtle border) -->
     <style name="SG.Card" parent="Widget.MaterialComponents.CardView">
-        <item name="cardBackgroundColor">@color/sg_surface</item>
-        <item name="strokeColor">@color/sg_divider</item>
+        <item name="cardBackgroundColor">@color/bg_surface</item>
+        <item name="strokeColor">@color/stroke_subtle</item>
         <item name="strokeWidth">1dp</item>
-        <item name="cardCornerRadius">@dimen/sg_card_radius</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="cardElevation">0dp</item>
     </style>
 
     <!-- Elevated Card Style -->
     <style name="SG.Card.Elevated" parent="Widget.MaterialComponents.CardView">
-        <item name="cardBackgroundColor">@color/sg_surface_elevated</item>
-        <item name="strokeColor">@color/sg_divider</item>
+        <item name="cardBackgroundColor">@color/bg_elevated</item>
+        <item name="strokeColor">@color/stroke_subtle</item>
         <item name="strokeWidth">1dp</item>
-        <item name="cardCornerRadius">@dimen/sg_card_radius</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
         <item name="cardElevation">2dp</item>
     </style>
 
-    <!-- Primary Button Style -->
+    <!-- Primary Button Style (Royal Electric Blue #4F7CFF, 14dp radius) -->
     <style name="SG.Button.Primary" parent="Widget.Material3.Button">
-        <item name="backgroundTint">@color/sg_primary</item>
+        <item name="backgroundTint">@color/brand_primary</item>
         <item name="android:textColor">@color/white</item>
-        <item name="cornerRadius">@dimen/sg_button_radius</item>
-        <item name="android:minHeight">@dimen/sg_button_height</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:minHeight">@dimen/button_height</item>
         <item name="android:textStyle">bold</item>
     </style>
 
     <!-- Outlined Button Style -->
     <style name="SG.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="strokeColor">@color/sg_divider</item>
+        <item name="strokeColor">@color/stroke_subtle</item>
         <item name="strokeWidth">1dp</item>
-        <item name="android:textColor">@color/sg_text_primary</item>
-        <item name="cornerRadius">@dimen/sg_button_radius</item>
-        <item name="android:minHeight">@dimen/sg_button_height</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+    </style>
+
+    <!-- Base Typography Style -->
+    <style name="SG.Text">
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Typography Styles -->
+    <style name="SG.Text.Display">
+        <item name="android:textSize">32sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="SG.Text.Headline">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="SG.Text.Title">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="SG.Text.Body">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="SG.Text.Label">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <style name="SG.Text.Overline">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.1</item>
     </style>
 </resources>

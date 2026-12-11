@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/sg_bg"
+    android:background="@color/bg_base"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,22 +13,19 @@
         android:padding="20dp">
 
         <TextView
+            style="@style/SG.Text.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="SETTINGS"
-            android:textColor="@color/sg_text_primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:text="Settings" />
 
         <TextView
+            style="@style/SG.Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="System configuration &amp; authentication credentials"
-            android:textColor="@color/sg_text_secondary"
-            android:textSize="13sp" />
+            android:text="System configuration &amp; security console controls" />
 
-        <!-- Section 1: Connection -->
+        <!-- Connection Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -42,12 +39,10 @@
                 android:padding="20dp">
 
                 <TextView
+                    style="@style/SG.Text.Overline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="CONNECTION (LAN / TAILSCALE)"
-                    android:textColor="@color/sg_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="Connection (LAN / Tailscale)" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -55,32 +50,56 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:hint="Backend Server Address"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/brand_primary"
                     app:startIconDrawable="@android:drawable/ic_menu_compass"
-                    app:startIconTint="@color/sg_text_secondary">
+                    app:startIconTint="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etServerIp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textUri"
-                        android:textColor="@color/sg_text_primary" />
+                        android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaveIp"
-                    style="@style/SG.Button.Primary"
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Save &amp; Test Connection" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaveIp"
+                        style="@style/SG.Button.Primary"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="Test Connection" />
+
+                    <TextView
+                        android:id="@+id/tvTestResultChip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:background="@drawable/bg_sg_pill_success"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:text="Connected · 48 ms"
+                        android:textColor="@color/success"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </LinearLayout>
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Section 2: Security Token -->
+        <!-- Security Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -94,12 +113,10 @@
                 android:padding="20dp">
 
                 <TextView
+                    style="@style/SG.Text.Overline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="REGISTRATION TOKEN (BEARER)"
-                    android:textColor="@color/sg_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="Security Token" />
 
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -107,21 +124,22 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:hint="REGISTRATION_TOKEN Secret"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/brand_primary"
                     app:endIconMode="password_toggle"
-                    app:endIconTint="@color/sg_secondary"
+                    app:endIconTint="@color/brand_glow"
                     app:startIconDrawable="@android:drawable/ic_lock_lock"
-                    app:startIconTint="@color/sg_text_secondary">
+                    app:startIconTint="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRegToken"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textPassword"
-                        android:textColor="@color/sg_text_primary" />
+                        android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <LinearLayout
@@ -147,12 +165,13 @@
                         android:layout_weight="1"
                         android:layout_marginStart="6dp"
                         android:text="Clear Token"
-                        android:textColor="@color/sg_danger" />
+                        android:textColor="@color/danger" />
                 </LinearLayout>
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Section 3: Firebase Push Notifications -->
+        <!-- Notifications Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -166,12 +185,10 @@
                 android:padding="20dp">
 
                 <TextView
+                    style="@style/SG.Text.Overline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="FCM NOTIFICATIONS &amp; DEVICE TOKEN"
-                    android:textColor="@color/sg_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="Notifications &amp; FCM" />
 
                 <TextView
                     android:id="@+id/tvFcmToken"
@@ -183,7 +200,7 @@
                     android:maxLines="3"
                     android:padding="12dp"
                     android:text="Retrieving FCM token..."
-                    android:textColor="@color/sg_text_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="12sp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -196,7 +213,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Section 4: About -->
+        <!-- About Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -210,25 +227,22 @@
                 android:padding="20dp">
 
                 <TextView
+                    style="@style/SG.Text.Overline"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="ABOUT SYSTEM"
-                    android:textColor="@color/sg_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="About System" />
 
                 <TextView
+                    style="@style/SG.Text.Body"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Smart Guard AI Surveillance Mobile Suite\nVersion 1.0.0 (Build 2026)\nBackend: Flask + YOLOv8 + YuNet + SFace"
-                    android:textColor="@color/sg_text_secondary"
-                    android:textSize="13sp"
+                    android:text="Smart Guard AI Security Console v1.0.0\nBackend Models: YOLOv8n · YuNet · SFace"
                     android:lineSpacingExtra="4dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Logout Button -->
+        <!-- Sign Out Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnLogout"
             style="@style/SG.Button.Outlined"
@@ -236,8 +250,8 @@
             android:layout_height="50dp"
             android:layout_marginTop="24dp"
             android:layout_marginBottom="24dp"
-            android:text="Sign Out of Account"
-            android:textColor="@color/sg_danger" />
+            android:text="Sign Out of Security Console"
+            android:textColor="@color/danger" />
 
     </LinearLayout>
 </ScrollView>

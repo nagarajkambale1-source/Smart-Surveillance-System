@@ -4,44 +4,61 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- Smart Guard (SG) Material 3 Design System Palette -->
-    <!-- Dark-first Security Command Center Theme -->
-    <color name="sg_bg">#0B0F17</color>
-    <color name="sg_surface">#121826</color>
-    <color name="sg_surface_elevated">#1A2233</color>
+    <!-- Smart Guard Enterprise Design Tokens (Default / Dark Command Center) -->
+    <color name="bg_base">#070A12</color>
+    <color name="bg_surface">#0F1420</color>
+    <color name="bg_elevated">#161D2E</color>
+    <color name="stroke_subtle">#222B3D</color>
+    <color name="stroke_strong">#2E3A52</color>
 
-    <!-- Brand Accents -->
-    <color name="sg_primary">#3B82F6</color> <!-- Electric Blue -->
-    <color name="sg_primary_hover">#2563EB</color>
-    <color name="sg_secondary">#22D3EE</color> <!-- Cyan AI Accent -->
-    <color name="sg_secondary_dim">#154E5B</color>
+    <color name="text_primary">#F4F7FB</color>
+    <color name="text_secondary">#9AA6BC</color>
+    <color name="text_tertiary">#5F6B82</color>
 
-    <!-- Status & Identity Colors -->
-    <color name="sg_success">#22C55E</color> <!-- Green / Known Person -->
-    <color name="sg_success_bg">#143823</color>
-    <color name="sg_danger">#EF4444</color> <!-- Red / Unknown Person & Alerts -->
-    <color name="sg_danger_bg">#3B181A</color>
-    <color name="sg_warning">#F59E0B</color> <!-- Yellow / Warning -->
-    <color name="sg_warning_bg">#3D2C10</color>
+    <color name="brand_primary">#4F7CFF</color>
+    <color name="brand_glow">#00D1FF</color>
 
-    <!-- Typography & Elements -->
-    <color name="sg_text_primary">#F1F5F9</color>
-    <color name="sg_text_secondary">#94A3B8</color>
-    <color name="sg_text_muted">#64748B</color>
-    <color name="sg_divider">#1E293B</color>
-    <color name="sg_input_bg">#101A2B</color>
-    <color name="sg_glass_overlay">#80121826</color>
+    <color name="success">#2BD67B</color>
+    <color name="success_container">#122B1E</color>
 
-    <!-- Legacy compatibility mappings -->
-    <color name="cyber_dark_bg">#0B0F17</color>
-    <color name="cyber_sidebar">#121826</color>
-    <color name="cyber_card_bg">#121826</color>
-    <color name="cyber_card_stroke">#1E293B</color>
-    <color name="cyber_cyan">#22D3EE</color>
-    <color name="cyber_blue">#3B82F6</color>
-    <color name="cyber_text_primary">#F1F5F9</color>
-    <color name="cyber_text_secondary">#94A3B8</color>
-    <color name="cyber_input_bg">#101A2B</color>
-    <color name="cyber_green">#22C55E</color>
-    <color name="cyber_red">#EF4444</color>
+    <color name="danger">#FF4D5E</color>
+    <color name="danger_container">#36161B</color>
+
+    <color name="warning">#FFB020</color>
+    <color name="warning_container">#382912</color>
+
+    <color name="glass_overlay">#B30F1420</color>
+    <color name="glass_stroke">#14FFFFFF</color>
+
+    <!-- Smart Guard Alias Mappings -->
+    <color name="sg_primary">#4F7CFF</color>
+    <color name="sg_secondary">#00D1FF</color>
+    <color name="sg_success">#2BD67B</color>
+    <color name="sg_danger">#FF4D5E</color>
+    <color name="sg_warning">#FFB020</color>
+
+    <color name="sg_bg">#070A12</color>
+    <color name="sg_sidebar">#0F1420</color>
+    <color name="sg_surface">#0F1420</color>
+    <color name="sg_surface_elevated">#161D2E</color>
+    <color name="sg_card_bg">#0F1420</color>
+    <color name="sg_card_stroke">#222B3D</color>
+    <color name="sg_cyan">#00D1FF</color>
+    <color name="sg_blue">#4F7CFF</color>
+    <color name="sg_text_primary">#F4F7FB</color>
+    <color name="sg_text_secondary">#9AA6BC</color>
+    <color name="sg_input_bg">#0F1420</color>
+    <color name="sg_green">#2BD67B</color>
+    <color name="sg_red">#FF4D5E</color>
+    <color name="cyber_dark_bg">#070A12</color>
+    <color name="cyber_sidebar">#0F1420</color>
+    <color name="cyber_card_bg">#0F1420</color>
+    <color name="cyber_card_stroke">#222B3D</color>
+    <color name="cyber_cyan">#00D1FF</color>
+    <color name="cyber_blue">#4F7CFF</color>
+    <color name="cyber_text_primary">#F4F7FB</color>
+    <color name="cyber_text_secondary">#9AA6BC</color>
+    <color name="cyber_input_bg">#0F1420</color>
+    <color name="cyber_green">#2BD67B</color>
+    <color name="cyber_red">#FF4D5E</color>
 </resources>

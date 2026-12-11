@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/sg_bg"
+    android:background="@color/bg_base"
     android:fillViewport="true">
 
     <LinearLayout
@@ -13,30 +13,27 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <!-- Shield Logo -->
+        <!-- Shield Brand Logo -->
         <ImageView
             android:layout_width="80dp"
             android:layout_height="80dp"
             android:layout_marginTop="48dp"
-            android:contentDescription="Smart Guard Shield Logo"
-            android:src="@drawable/ic_sg_shield_logo" />
+            android:contentDescription="Smart Guard Brand Logo"
+            android:src="@drawable/ic_sg_brand_logo" />
 
         <TextView
+            style="@style/SG.Text.Display"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            android:text="Welcome back"
-            android:textColor="@color/sg_text_primary"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:text="Welcome back" />
 
         <TextView
+            style="@style/SG.Text.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Secure access to your surveillance system"
-            android:textColor="@color/sg_text_secondary"
-            android:textSize="15sp" />
+            android:text="Sign in to your security console" />
 
         <!-- Login Card -->
         <com.google.android.material.card.MaterialCardView
@@ -65,8 +62,9 @@
                     <ImageView
                         android:layout_width="20dp"
                         android:layout_height="20dp"
+                        android:contentDescription="Error Icon"
                         android:src="@android:drawable/ic_dialog_alert"
-                        app:tint="@color/sg_danger" />
+                        app:tint="@color/danger" />
 
                     <TextView
                         android:id="@+id/tvErrorLogin"
@@ -75,7 +73,7 @@
                         android:layout_weight="1"
                         android:layout_marginStart="8dp"
                         android:text="Invalid credentials"
-                        android:textColor="@color/sg_danger"
+                        android:textColor="@color/danger"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -86,14 +84,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="Username or Agent ID"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxStrokeColor="@color/sg_primary"
-                    app:hintTextColor="@color/sg_primary"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/brand_primary"
+                    app:hintTextColor="@color/brand_primary"
                     app:startIconDrawable="@android:drawable/ic_menu_myplaces"
-                    app:startIconTint="@color/sg_text_secondary">
+                    app:startIconTint="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etUsername"
@@ -101,7 +99,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="text"
                         android:maxLines="1"
-                        android:textColor="@color/sg_text_primary" />
+                        android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Password Input -->
@@ -112,16 +110,16 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:hint="Password"
-                    app:boxCornerRadiusBottomEnd="12dp"
-                    app:boxCornerRadiusBottomStart="12dp"
-                    app:boxCornerRadiusTopEnd="12dp"
-                    app:boxCornerRadiusTopStart="12dp"
-                    app:boxStrokeColor="@color/sg_primary"
+                    app:boxCornerRadiusBottomEnd="14dp"
+                    app:boxCornerRadiusBottomStart="14dp"
+                    app:boxCornerRadiusTopEnd="14dp"
+                    app:boxCornerRadiusTopStart="14dp"
+                    app:boxStrokeColor="@color/brand_primary"
                     app:endIconMode="password_toggle"
-                    app:endIconTint="@color/sg_secondary"
-                    app:hintTextColor="@color/sg_primary"
+                    app:endIconTint="@color/brand_glow"
+                    app:hintTextColor="@color/brand_primary"
                     app:startIconDrawable="@android:drawable/ic_lock_lock"
-                    app:startIconTint="@color/sg_text_secondary">
+                    app:startIconTint="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etPassword"
@@ -129,7 +127,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="textPassword"
                         android:maxLines="1"
-                        android:textColor="@color/sg_text_primary" />
+                        android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Remember Me & Forgot Password -->
@@ -143,9 +141,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_centerVertical="true"
-                        android:buttonTint="@color/sg_primary"
+                        android:buttonTint="@color/brand_primary"
                         android:text="Remember me"
-                        android:textColor="@color/sg_text_secondary"
+                        android:textColor="@color/text_secondary"
                         android:textSize="13sp" />
 
                     <TextView
@@ -155,7 +153,7 @@
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:text="Forgot password?"
-                        android:textColor="@color/sg_secondary"
+                        android:textColor="@color/brand_glow"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                 </RelativeLayout>
@@ -186,7 +184,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Bottom Action -->
+        <!-- Create Account Action -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRegister"
             style="@style/SG.Button.Outlined"
@@ -194,16 +192,22 @@
             android:layout_height="50dp"
             android:layout_marginTop="20dp"
             android:text="Create Agent Account"
-            android:textColor="@color/sg_secondary" />
+            android:textColor="@color/brand_glow" />
 
+        <!-- Server Status Chip -->
         <TextView
+            android:id="@+id/tvLoginServerChip"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:layout_marginBottom="24dp"
-            android:text="Securing Your World with Intelligent AI"
-            android:textColor="@color/sg_text_muted"
-            android:textSize="12sp" />
+            android:background="@drawable/bg_sg_pill_success"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:text="Server: 10.20.21.10 · Connected"
+            android:textColor="@color/success"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 </ScrollView>

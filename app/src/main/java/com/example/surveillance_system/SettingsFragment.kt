@@ -12,13 +12,28 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import java.util.concurrent.TimeUnit
 
 class SettingsFragment : Fragment() {
 
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(5, TimeUnit.SECONDS)
+        .build()
+
     private lateinit var etServerIp: EditText
     private lateinit var btnSaveIp: Button
+    private lateinit var tvTestResultChip: TextView
     private lateinit var etRegToken: EditText
     private lateinit var btnSaveToken: Button
     private lateinit var btnClearToken: Button
@@ -36,6 +51,7 @@ class SettingsFragment : Fragment() {
 
         etServerIp = view.findViewById(R.id.etServerIp)
         btnSaveIp = view.findViewById(R.id.btnSaveIp)
+        tvTestResultChip = view.findViewById(R.id.tvTestResultChip)
         etRegToken = view.findViewById(R.id.etRegToken)
         btnSaveToken = view.findViewById(R.id.btnSaveToken)
         btnClearToken = view.findViewById(R.id.btnClearToken)
@@ -67,7 +83,7 @@ class SettingsFragment : Fragment() {
                     .putString("server_ip", serverIpOnly)
                     .apply()
 
-                Toast.makeText(requireContext(), "Server configuration saved successfully!", Toast.LENGTH_SHORT).show()
+                testServerConnection(serverIpOnly)
             }
         }
 
@@ -97,9 +113,21 @@ class SettingsFragment : Fragment() {
         }
 
         btnLogout.setOnClickListener {
-            val intent = Intent(requireContext(), LoginActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
+            AlertDialog.Builder(requireContext())
+                .setTitle("Sign Out")
+                .setMessage("Are you sure you want to sign out of your security console?")
+                .setPositiveButton("Sign Out") { dialog, _ ->
+                    dialog.dismiss()
+                    val authPrefs = requireActivity().getSharedPreferences("SmartGuardAuth", Context.MODE_PRIVATE)
+                    authPrefs.edit().clear().apply()
+                    val intent = Intent(requireContext(), LoginActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
+                }
+                .setNegativeButton("Cancel") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                .show()
         }
 
         fetchFcmToken()
@@ -116,6 +144,43 @@ class SettingsFragment : Fragment() {
         }
 
         return view
+    }
+
+    private fun testServerConnection(serverIp: String) {
+        tvTestResultChip.visibility = View.VISIBLE
+        tvTestResultChip.text = "Testing..."
+        tvTestResultChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_card)
+        tvTestResultChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+
+        val serverUrl = "http://$serverIp:5000"
+        val startTime = System.currentTimeMillis()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    val request = Request.Builder()
+                        .url("$serverUrl/status")
+                        .get()
+                        .build()
+
+                    client.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) throw Exception("HTTP ${response.code}")
+                    }
+                }
+                val latency = System.currentTimeMillis() - startTime
+                if (isAdded) {
+                    tvTestResultChip.text = "Connected · ${latency} ms"
+                    tvTestResultChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_success)
+                    tvTestResultChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.success))
+                }
+            } catch (e: Exception) {
+                if (isAdded) {
+                    tvTestResultChip.text = "Unreachable"
+                    tvTestResultChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_danger)
+                    tvTestResultChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.danger))
+                }
+            }
+        }
     }
 
     private fun fetchFcmToken() {
