@@ -3,6 +3,10 @@ package com.example.surveillance_system
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import androidx.exifinterface.media.ExifInterface
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -32,6 +36,8 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -52,9 +58,9 @@ class RegisterFaceActivity : AppCompatActivity() {
     private val capturedSampleFiles = mutableListOf<File>()
 
     private val client = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
     private val requestCameraPermissionLauncher = registerForActivityResult(
@@ -83,7 +89,6 @@ class RegisterFaceActivity : AppCompatActivity() {
 
         cameraExecutor = Executors.newSingleThreadExecutor()
 
-        // Check camera permission
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             startCamera()
         } else {
@@ -105,6 +110,8 @@ class RegisterFaceActivity : AppCompatActivity() {
         btnBack.setOnClickListener {
             finish()
         }
+        
+        updateSampleCountDisplay()
     }
 
     private fun startCamera() {
@@ -151,20 +158,79 @@ class RegisterFaceActivity : AppCompatActivity() {
 
         imageCapture.takePicture(
             outputOptions,
-            ContextCompat.getMainExecutor(this),
+            cameraExecutor,
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     Log.e("RegisterFace", "Photo capture failed: ${exc.message}", exc)
-                    Toast.makeText(baseContext, "Capture failed", Toast.LENGTH_SHORT).show()
+                    runOnUiThread {
+                        Toast.makeText(baseContext, "Capture failed", Toast.LENGTH_SHORT).show()
+                    }
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
+                    // Optimize image on background thread (resize to max 1280, JPEG 82% quality, orientation fix)
+                    optimizeImageFile(photoFile)
+
                     capturedSampleFiles.add(photoFile)
-                    tvSampleCount.text = "Samples Captured: ${capturedSampleFiles.size} / 30"
-                    Toast.makeText(baseContext, "Sample ${capturedSampleFiles.size} captured", Toast.LENGTH_SHORT).show()
+                    runOnUiThread {
+                        updateSampleCountDisplay()
+                        Toast.makeText(baseContext, "Sample ${capturedSampleFiles.size} captured & optimized", Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         )
+    }
+
+    private fun optimizeImageFile(file: File) {
+        try {
+            val bitmap = BitmapFactory.decodeFile(file.absolutePath) ?: return
+
+            // Handle EXIF orientation
+            val exif = ExifInterface(file.absolutePath)
+            val orientation = exif.getAttributeInt(
+                ExifInterface.TAG_ORIENTATION,
+                ExifInterface.ORIENTATION_NORMAL
+            )
+
+            val matrix = Matrix()
+            when (orientation) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+                ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+                ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            }
+
+            // Resize keeping longest dimension <= 1280 pixels
+            val width = bitmap.width
+            val height = bitmap.height
+            val maxDim = maxOf(width, height)
+            val scale = if (maxDim > 1280) 1280f / maxDim else 1f
+
+            if (scale < 1f || !matrix.isIdentity) {
+                matrix.postScale(scale, scale)
+            }
+
+            val rotatedBitmap = Bitmap.createBitmap(bitmap, 0, 0, width, height, matrix, true)
+            if (rotatedBitmap != bitmap) {
+                bitmap.recycle()
+            }
+
+            // Compress as JPEG with 82% quality
+            FileOutputStream(file).use { fos ->
+                rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 82, fos)
+            }
+            rotatedBitmap.recycle()
+        } catch (e: Exception) {
+            Log.e("RegisterFace", "Image optimization failed", e)
+        }
+    }
+
+    private fun updateSampleCountDisplay() {
+        var totalBytes = 0L
+        for (file in capturedSampleFiles) {
+            if (file.exists()) totalBytes += file.length()
+        }
+        val sizeMb = totalBytes / (1024f * 1024f)
+        tvSampleCount.text = String.format(Locale.getDefault(), "Samples: %d / 30 (%.2f MB)", capturedSampleFiles.size, sizeMb)
     }
 
     private fun clearCapturedSamples() {
@@ -172,7 +238,7 @@ class RegisterFaceActivity : AppCompatActivity() {
             if (file.exists()) file.delete()
         }
         capturedSampleFiles.clear()
-        tvSampleCount.text = "Samples Captured: 0 / 30"
+        updateSampleCountDisplay()
         Toast.makeText(this, "Samples cleared", Toast.LENGTH_SHORT).show()
     }
 
@@ -189,6 +255,18 @@ class RegisterFaceActivity : AppCompatActivity() {
             return
         }
 
+        // Calculate total size
+        var totalBytes = 0L
+        for (file in capturedSampleFiles) {
+            if (file.exists()) totalBytes += file.length()
+        }
+        val totalMb = totalBytes / (1024f * 1024f)
+
+        if (totalBytes > 25 * 1024 * 1024) {
+            Toast.makeText(this, String.format(Locale.getDefault(), "Total upload size (%.1f MB) exceeds the 25 MB limit. Please clear some samples.", totalMb), Toast.LENGTH_LONG).show()
+            return
+        }
+
         val prefs = getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
         val serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
@@ -202,6 +280,7 @@ class RegisterFaceActivity : AppCompatActivity() {
         progressBarUpload.visibility = View.VISIBLE
         btnSubmitRegistration.isEnabled = false
         btnCaptureSample.isEnabled = false
+        btnClearSamples.isEnabled = false
 
         lifecycleScope.launch {
             try {
@@ -235,6 +314,7 @@ class RegisterFaceActivity : AppCompatActivity() {
                 progressBarUpload.visibility = View.GONE
                 btnSubmitRegistration.isEnabled = true
                 btnCaptureSample.isEnabled = true
+                btnClearSamples.isEnabled = true
 
                 val json = JSONObject(responseJson)
                 val status = json.optString("status", "success")
@@ -249,6 +329,7 @@ class RegisterFaceActivity : AppCompatActivity() {
                 progressBarUpload.visibility = View.GONE
                 btnSubmitRegistration.isEnabled = true
                 btnCaptureSample.isEnabled = true
+                btnClearSamples.isEnabled = true
                 Toast.makeText(this@RegisterFaceActivity, "Registration Error: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
             }
         }
@@ -263,7 +344,10 @@ class RegisterFaceActivity : AppCompatActivity() {
             .setMessage(details)
             .setPositiveButton("OK") { dialog, _ ->
                 dialog.dismiss()
-                if (isSuccess) finish()
+                if (isSuccess) {
+                    clearCapturedSamples()
+                    finish()
+                }
             }
             .show()
     }
