@@ -70,6 +70,12 @@ class LiveFragment : Fragment() {
         return view
     }
 
+    override fun onResume() {
+        super.onResume()
+        loadServerUrl()
+        loadVideoStream()
+    }
+
     private fun loadServerUrl() {
         val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
@@ -77,12 +83,15 @@ class LiveFragment : Fragment() {
     }
 
     private fun loadVideoStream() {
+        if (!::webViewCamera.isInitialized) return
         progressBarStream.visibility = View.VISIBLE
         webViewCamera.loadUrl("$serverUrl/video_feed")
 
         viewLifecycleOwner.lifecycleScope.launch {
             delay(2000)
-            progressBarStream.visibility = View.GONE
+            if (::progressBarStream.isInitialized) {
+                progressBarStream.visibility = View.GONE
+            }
         }
     }
 
@@ -107,11 +116,15 @@ class LiveFragment : Fragment() {
                     val count = json.optInt("count", 0)
 
                     withContext(Dispatchers.Main) {
-                        tvLivePeopleCount.text = "People Now: $count"
+                        if (::tvLivePeopleCount.isInitialized) {
+                            tvLivePeopleCount.text = "People Now: $count"
+                        }
                     }
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) {
-                        tvLivePeopleCount.text = "People Now: -- (Offline)"
+                        if (::tvLivePeopleCount.isInitialized) {
+                            tvLivePeopleCount.text = "People Now: -- (Offline)"
+                        }
                     }
                 }
                 delay(2000)
