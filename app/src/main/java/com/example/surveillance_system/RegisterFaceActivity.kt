@@ -124,8 +124,9 @@ class RegisterFaceActivity : AppCompatActivity() {
                 it.setSurfaceProvider(viewFinder.surfaceProvider)
             }
 
+            // Configure ImageCapture for highest quality mode
             imageCapture = ImageCapture.Builder()
-                .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                 .build()
 
             val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
@@ -163,18 +164,18 @@ class RegisterFaceActivity : AppCompatActivity() {
                 override fun onError(exc: ImageCaptureException) {
                     Log.e("RegisterFace", "Photo capture failed: ${exc.message}", exc)
                     runOnUiThread {
-                        Toast.makeText(baseContext, "Capture failed", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(baseContext, "Capture failed: ${exc.localizedMessage}", Toast.LENGTH_SHORT).show()
                     }
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
-                    // Optimize image on background thread (resize to max 1280, JPEG 82% quality, orientation fix)
+                    // High-quality optimization: preserve resolution up to 1920px, 92% JPEG quality, EXIF orientation fix
                     optimizeImageFile(photoFile)
 
                     capturedSampleFiles.add(photoFile)
                     runOnUiThread {
                         updateSampleCountDisplay()
-                        Toast.makeText(baseContext, "Sample ${capturedSampleFiles.size} captured & optimized", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(baseContext, "Sample ${capturedSampleFiles.size} captured (High Quality)", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -185,7 +186,7 @@ class RegisterFaceActivity : AppCompatActivity() {
         try {
             val bitmap = BitmapFactory.decodeFile(file.absolutePath) ?: return
 
-            // Handle EXIF orientation
+            // Handle EXIF orientation correctly so face is upright for YuNet
             val exif = ExifInterface(file.absolutePath)
             val orientation = exif.getAttributeInt(
                 ExifInterface.TAG_ORIENTATION,
@@ -199,11 +200,11 @@ class RegisterFaceActivity : AppCompatActivity() {
                 ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
             }
 
-            // Resize keeping longest dimension <= 1280 pixels
+            // Preserve original resolution up to max 1920px to prevent downscaling facial features
             val width = bitmap.width
             val height = bitmap.height
             val maxDim = maxOf(width, height)
-            val scale = if (maxDim > 1280) 1280f / maxDim else 1f
+            val scale = if (maxDim > 1920) 1920f / maxDim else 1f
 
             if (scale < 1f || !matrix.isIdentity) {
                 matrix.postScale(scale, scale)
@@ -214,13 +215,13 @@ class RegisterFaceActivity : AppCompatActivity() {
                 bitmap.recycle()
             }
 
-            // Compress as JPEG with 82% quality
+            // Compress as high quality JPEG (92% quality) to preserve YuNet/SFace facial embedding details
             FileOutputStream(file).use { fos ->
-                rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 82, fos)
+                rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 92, fos)
             }
             rotatedBitmap.recycle()
         } catch (e: Exception) {
-            Log.e("RegisterFace", "Image optimization failed", e)
+            Log.e("RegisterFace", "High quality image optimization failed", e)
         }
     }
 
@@ -230,7 +231,7 @@ class RegisterFaceActivity : AppCompatActivity() {
             if (file.exists()) totalBytes += file.length()
         }
         val sizeMb = totalBytes / (1024f * 1024f)
-        tvSampleCount.text = String.format(Locale.getDefault(), "Samples: %d / 30 (%.2f MB)", capturedSampleFiles.size, sizeMb)
+        tvSampleCount.text = String.format(Locale.getDefault(), "Samples: %d / 30 (Total: %.2f MB)", capturedSampleFiles.size, sizeMb)
     }
 
     private fun clearCapturedSamples() {
@@ -251,19 +252,19 @@ class RegisterFaceActivity : AppCompatActivity() {
         }
 
         if (capturedSampleFiles.isEmpty()) {
-            Toast.makeText(this, "Please capture at least a few face samples first", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Please capture at least 5 face samples first", Toast.LENGTH_SHORT).show()
             return
         }
 
-        // Calculate total size
+        // Calculate total payload size
         var totalBytes = 0L
         for (file in capturedSampleFiles) {
             if (file.exists()) totalBytes += file.length()
         }
         val totalMb = totalBytes / (1024f * 1024f)
 
-        if (totalBytes > 25 * 1024 * 1024) {
-            Toast.makeText(this, String.format(Locale.getDefault(), "Total upload size (%.1f MB) exceeds the 25 MB limit. Please clear some samples.", totalMb), Toast.LENGTH_LONG).show()
+        if (totalBytes > 30 * 1024 * 1024) {
+            Toast.makeText(this, String.format(Locale.getDefault(), "Total upload size (%.1f MB) exceeds the 30 MB limit. Please remove some samples.", totalMb), Toast.LENGTH_LONG).show()
             return
         }
 
