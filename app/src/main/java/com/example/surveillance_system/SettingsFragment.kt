@@ -139,7 +139,8 @@ class SettingsFragment : Fragment() {
                 clipboard.setPrimaryClip(clip)
                 Toast.makeText(requireContext(), "FCM Token copied to clipboard!", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(requireContext(), "Token not available yet", Toast.LENGTH_SHORT).show()
+                fetchFcmToken()
+                Toast.makeText(requireContext(), "Retrying FCM token fetch...", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -184,15 +185,29 @@ class SettingsFragment : Fragment() {
     }
 
     private fun fetchFcmToken() {
+        val authPrefs = requireActivity().getSharedPreferences("SmartGuardAuth", Context.MODE_PRIVATE)
+        val cachedToken = authPrefs.getString("latest_fcm_token", "") ?: ""
+
+        if (cachedToken.isNotEmpty()) {
+            currentFcmToken = cachedToken
+            tvFcmToken.text = cachedToken
+        }
+
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
             if (!task.isSuccessful) {
-                tvFcmToken.text = "Failed to fetch FCM token"
+                val errorMsg = task.exception?.localizedMessage ?: "Check internet & Play Services"
+                if (currentFcmToken.isEmpty()) {
+                    tvFcmToken.text = "Failed to fetch token ($errorMsg)"
+                }
                 return@addOnCompleteListener
             }
 
             val token = task.result ?: ""
-            currentFcmToken = token
-            tvFcmToken.text = token
+            if (token.isNotEmpty()) {
+                currentFcmToken = token
+                tvFcmToken.text = token
+                authPrefs.edit().putString("latest_fcm_token", token).apply()
+            }
         }
     }
 }
