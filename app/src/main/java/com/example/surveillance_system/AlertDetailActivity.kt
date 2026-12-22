@@ -9,6 +9,7 @@ import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.surveillance_system.data.AlertEntity
@@ -32,6 +33,7 @@ class AlertDetailActivity : AppCompatActivity() {
     private lateinit var tvDetailTimestamp: TextView
     private lateinit var tvDetailStatus: TextView
     private lateinit var btnToggleReadStatus: Button
+    private lateinit var btnDeleteScreenshot: Button
 
     private var currentEventId: String = ""
     private var currentAlert: AlertEntity? = null
@@ -52,6 +54,7 @@ class AlertDetailActivity : AppCompatActivity() {
         tvDetailTimestamp = findViewById(R.id.tvDetailTimestamp)
         tvDetailStatus = findViewById(R.id.tvDetailStatus)
         btnToggleReadStatus = findViewById(R.id.btnToggleReadStatus)
+        btnDeleteScreenshot = findViewById(R.id.btnDeleteScreenshot)
 
         currentEventId = intent.getStringExtra("event_id") ?: ""
 
@@ -61,6 +64,10 @@ class AlertDetailActivity : AppCompatActivity() {
 
         btnToggleReadStatus.setOnClickListener {
             toggleReadStatus()
+        }
+
+        btnDeleteScreenshot.setOnClickListener {
+            confirmAndDeleteScreenshot()
         }
 
         if (currentEventId.isNotEmpty()) {
@@ -134,6 +141,67 @@ class AlertDetailActivity : AppCompatActivity() {
         }
     }
 
+    private fun confirmAndDeleteScreenshot() {
+        if (currentEventId.isEmpty()) return
+
+        AlertDialog.Builder(this)
+            .setTitle("Delete Screenshot & Alert")
+            .setMessage("Are you sure you want to delete this screenshot and its alert record?")
+            .setPositiveButton("Delete") { dialog, _ ->
+                dialog.dismiss()
+                executeDeleteAlert()
+            }
+            .setNegativeButton("Cancel") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun executeDeleteAlert() {
+        val prefs = getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
+        val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
+        val serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
+        val regToken = prefs.getString("registration_token", "") ?: ""
+
+        progressBarDetailImage.visibility = View.VISIBLE
+        btnDeleteScreenshot.isEnabled = false
+
+        lifecycleScope.launch {
+            val deleteSuccess = withContext(Dispatchers.IO) {
+                try {
+                    val requestBuilder = Request.Builder()
+                        .url("$serverUrl/api/unknown_alerts/$currentEventId")
+                        .delete()
+
+                    if (regToken.isNotEmpty()) {
+                        requestBuilder.addHeader("Authorization", "Bearer $regToken")
+                    }
+
+                    client.newCall(requestBuilder.build()).execute().use { response ->
+                        response.isSuccessful
+                    }
+                } catch (e: Exception) {
+                    false
+                }
+            }
+
+            progressBarDetailImage.visibility = View.GONE
+            btnDeleteScreenshot.isEnabled = true
+
+            if (deleteSuccess) {
+                withContext(Dispatchers.IO) {
+                    val dbHelper = SmartGuardDatabaseHelper.getInstance(this@AlertDetailActivity)
+                    dbHelper.deleteAlert(currentEventId)
+                }
+                Toast.makeText(this@AlertDetailActivity, "Screenshot and alert deleted successfully", Toast.LENGTH_SHORT).show()
+                setResult(RESULT_OK)
+                finish()
+            } else {
+                Toast.makeText(this@AlertDetailActivity, "Failed to delete screenshot. Check server connection.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun loadCapturedImage(eventId: String) {
         val prefs = getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
@@ -147,6 +215,7 @@ class AlertDetailActivity : AppCompatActivity() {
                 try {
                     val requestBuilder = Request.Builder()
                         .url("$serverUrl/api/unknown_alerts/$eventId/image")
+                        .header("Cache-Control", "no-cache, no-store")
                         .get()
 
                     if (regToken.isNotEmpty()) {
@@ -192,7 +261,7 @@ class AlertDetailActivity : AppCompatActivity() {
 
             client.newCall(requestBuilder.build()).execute().close()
         } catch (e: Exception) {
-            // Ignore offline patch sync error as local SQLite DB is already updated
+            // Ignore offline patch sync error
         }
     }
 }

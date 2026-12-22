@@ -150,4 +150,10 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
         }
         db.update(TABLE_ALERTS, values, null, null)
     }
+
+    fun deleteAlert(eventId: String): Boolean {
+        val db = writableDatabase
+        val rows = db.delete(TABLE_ALERTS, "$COLUMN_EVENT_ID = ?", arrayOf(eventId))
+        return rows > 0
+    }
 }

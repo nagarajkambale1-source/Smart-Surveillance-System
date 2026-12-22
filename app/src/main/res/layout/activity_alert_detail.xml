@@ -126,5 +126,16 @@
             android:layout_marginTop="20dp"
             android:text="Mark as Unread" />
 
+        <!-- Delete Screenshot Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDeleteScreenshot"
+            style="@style/SG.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="24dp"
+            android:text="Delete Screenshot"
+            android:textColor="@color/danger" />
+
     </LinearLayout>
 </ScrollView>
