@@ -8,8 +8,8 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.example.surveillance_system.data.AlertDatabase
 import com.example.surveillance_system.data.AlertEntity
+import com.example.surveillance_system.data.SmartGuardDatabaseHelper
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import kotlinx.coroutines.CoroutineScope
@@ -55,12 +55,12 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             imageUrl = null
         )
 
-        // Save to Room DB asynchronously on IO thread & prevent duplicate notification
+        // Save to SQLite DB asynchronously on IO thread & prevent duplicate notification
         CoroutineScope(Dispatchers.IO).launch {
-            val dao = AlertDatabase.getDatabase(applicationContext).alertDao()
-            val existing = dao.getAlertById(eventId)
+            val dbHelper = SmartGuardDatabaseHelper.getInstance(applicationContext)
+            val existing = dbHelper.getAlertById(eventId)
             if (existing == null) {
-                dao.insertOrUpdate(alert)
+                dbHelper.insertOrUpdate(alert)
                 showNotification(eventId, title, body)
             }
         }

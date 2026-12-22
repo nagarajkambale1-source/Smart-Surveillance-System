@@ -11,8 +11,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.example.surveillance_system.data.AlertDatabase
 import com.example.surveillance_system.data.AlertEntity
+import com.example.surveillance_system.data.SmartGuardDatabaseHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -72,11 +72,11 @@ class AlertDetailActivity : AppCompatActivity() {
     }
 
     private fun loadAlertDetails() {
-        val dao = AlertDatabase.getDatabase(this).alertDao()
+        val dbHelper = SmartGuardDatabaseHelper.getInstance(this)
 
         lifecycleScope.launch {
             currentAlert = withContext(Dispatchers.IO) {
-                dao.getAlertById(currentEventId)
+                dbHelper.getAlertById(currentEventId)
             }
 
             val alert = currentAlert
@@ -87,7 +87,7 @@ class AlertDetailActivity : AppCompatActivity() {
                 // Automatically mark as read when opened
                 if (!alert.isRead) {
                     withContext(Dispatchers.IO) {
-                        dao.updateReadStatus(alert.eventId, true)
+                        dbHelper.updateReadStatus(alert.eventId, true)
                         syncReadStatusWithBackend(alert.eventId, true)
                     }
                     currentAlert = alert.copy(isRead = true)
@@ -119,9 +119,9 @@ class AlertDetailActivity : AppCompatActivity() {
         val newReadState = !alert.isRead
 
         lifecycleScope.launch {
-            val dao = AlertDatabase.getDatabase(this@AlertDetailActivity).alertDao()
+            val dbHelper = SmartGuardDatabaseHelper.getInstance(this@AlertDetailActivity)
             withContext(Dispatchers.IO) {
-                dao.updateReadStatus(alert.eventId, newReadState)
+                dbHelper.updateReadStatus(alert.eventId, newReadState)
                 syncReadStatusWithBackend(alert.eventId, newReadState)
             }
             currentAlert = alert.copy(isRead = newReadState)
@@ -192,7 +192,7 @@ class AlertDetailActivity : AppCompatActivity() {
 
             client.newCall(requestBuilder.build()).execute().close()
         } catch (e: Exception) {
-            // Ignore offline patch sync error as local DB is already updated
+            // Ignore offline patch sync error as local SQLite DB is already updated
         }
     }
 }

@@ -89,7 +89,8 @@ class HomeFragment : Fragment() {
         }
 
         btnQuickEnroll.setOnClickListener {
-            val intent = Intent(requireContext(), RegisterFaceActivity::class.java)
+            val ctx = context ?: return@setOnClickListener
+            val intent = Intent(ctx, RegisterFaceActivity::class.java)
             startActivity(intent)
         }
 
@@ -98,7 +99,7 @@ class HomeFragment : Fragment() {
         }
 
         btnQuickSettings.setOnClickListener {
-            (requireActivity() as? MainActivity)?.loadFragment(SettingsFragment())
+            (activity as? MainActivity)?.loadFragment(SettingsFragment())
         }
 
         tvSeeAllAlerts.setOnClickListener {
@@ -113,12 +114,13 @@ class HomeFragment : Fragment() {
     }
 
     private fun navigateToTab(itemId: Int) {
-        val bottomNav = requireActivity().findViewById<BottomNavigationView>(R.id.bottomNavigationView)
-        bottomNav.selectedItemId = itemId
+        val bottomNav = activity?.findViewById<BottomNavigationView>(R.id.bottomNavigationView)
+        bottomNav?.selectedItemId = itemId
     }
 
     private fun loadServerUrl() {
-        val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
+        val act = activity ?: context ?: return
+        val prefs = act.getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
         serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
     }
@@ -131,9 +133,11 @@ class HomeFragment : Fragment() {
     private fun startStatusPolling() {
         viewLifecycleOwner.lifecycleScope.launch {
             while (isActive) {
-                loadServerUrl()
-                fetchStatus()
-                fetchRegisteredPeopleCount()
+                if (isAdded) {
+                    loadServerUrl()
+                    fetchStatus()
+                    fetchRegisteredPeopleCount()
+                }
                 delay(2000)
             }
         }
@@ -159,7 +163,7 @@ class HomeFragment : Fragment() {
             val unknownCount = json.optInt("unknown_count", (totalCount - knownCount).coerceAtLeast(0))
 
             withContext(Dispatchers.Main) {
-                if (isAdded) {
+                if (isAdded && context != null) {
                     tvSystemStatusChip.text = "● All systems operational"
                     tvSystemStatusChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_success)
                     tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.success))
@@ -171,7 +175,7 @@ class HomeFragment : Fragment() {
             }
         } catch (e: Exception) {
             withContext(Dispatchers.Main) {
-                if (isAdded) {
+                if (isAdded && context != null) {
                     tvSystemStatusChip.text = "● Backend offline"
                     tvSystemStatusChip.background = ContextCompat.getDrawable(requireContext(), R.drawable.bg_sg_pill_danger)
                     tvSystemStatusChip.setTextColor(ContextCompat.getColor(requireContext(), R.color.danger))
@@ -186,7 +190,8 @@ class HomeFragment : Fragment() {
 
     private suspend fun fetchRegisteredPeopleCount() {
         try {
-            val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
+            val act = activity ?: context ?: return
+            val prefs = act.getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
             val regToken = prefs.getString("registration_token", "") ?: ""
 
             val responseJson = withContext(Dispatchers.IO) {

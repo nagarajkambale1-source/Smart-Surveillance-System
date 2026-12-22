@@ -16,8 +16,8 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.example.surveillance_system.data.AlertDatabase
 import com.example.surveillance_system.data.AlertEntity
+import com.example.surveillance_system.data.SmartGuardDatabaseHelper
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -97,6 +97,7 @@ class AlertsFragment : Fragment() {
     }
 
     private fun updateFilterButtonsUI() {
+        if (!isAdded) return
         if (filterUnreadOnly) {
             btnFilterUnreadAlerts.setBackgroundResource(R.drawable.bg_sg_button_primary)
             btnFilterUnreadAlerts.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
@@ -121,10 +122,10 @@ class AlertsFragment : Fragment() {
         val regToken = prefs.getString("registration_token", "") ?: ""
 
         viewLifecycleOwner.lifecycleScope.launch {
-            // First load and render from Room DB immediately
+            // First load and render from SQLite database immediately
             loadAndRenderLocalAlerts()
 
-            // Fetch latest alerts from Flask backend
+            // Fetch latest alerts from Flask backend safely
             try {
                 val responseJson = withContext(Dispatchers.IO) {
                     val requestBuilder = Request.Builder()
@@ -142,23 +143,23 @@ class AlertsFragment : Fragment() {
                 }
 
                 val fetchedEntities = parseAlertsJson(responseJson)
-                if (fetchedEntities.isNotEmpty()) {
-                    val dao = AlertDatabase.getDatabase(requireContext()).alertDao()
+                if (fetchedEntities.isNotEmpty() && isAdded) {
+                    val dbHelper = SmartGuardDatabaseHelper.getInstance(requireContext())
                     withContext(Dispatchers.IO) {
                         for (entity in fetchedEntities) {
-                            val existing = dao.getAlertById(entity.eventId)
+                            val existing = dbHelper.getAlertById(entity.eventId)
                             if (existing == null) {
-                                dao.insertOrUpdate(entity)
+                                dbHelper.insertOrUpdate(entity)
                             } else {
                                 // Preserve local isRead status if existing
-                                dao.insertOrUpdate(entity.copy(isRead = existing.isRead))
+                                dbHelper.insertOrUpdate(entity.copy(isRead = existing.isRead))
                             }
                         }
                     }
                 }
 
             } catch (e: Exception) {
-                // Ignore sync errors and display local DB records
+                // Safely catch network issues and display local database records
             }
 
             if (isAdded) {
@@ -224,7 +225,7 @@ class AlertsFragment : Fragment() {
                     }
                 }
             } catch (ex: Exception) {
-                // Return empty if parsing failed
+                // Return empty list on parse failure
             }
         }
         return list
@@ -234,8 +235,8 @@ class AlertsFragment : Fragment() {
         if (!isAdded) return
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val dao = AlertDatabase.getDatabase(requireContext()).alertDao()
-            val allAlerts = withContext(Dispatchers.IO) { dao.getAllAlerts() }
+            val dbHelper = SmartGuardDatabaseHelper.getInstance(requireContext())
+            val allAlerts = withContext(Dispatchers.IO) { dbHelper.getAllAlerts() }
             val unreadAlerts = allAlerts.filter { !it.isRead }
 
             val alertsToDisplay = if (filterUnreadOnly) unreadAlerts else allAlerts
@@ -253,6 +254,7 @@ class AlertsFragment : Fragment() {
             layoutAlertsEmpty.visibility = View.GONE
 
             for (alert in alertsToDisplay) {
+                if (!isAdded) return@launch
                 val cardView = MaterialCardView(requireContext()).apply {
                     radius = resources.getDimension(R.dimen.radius_card)
                     strokeColor = ContextCompat.getColor(context, if (!alert.isRead) R.color.danger else R.color.stroke_subtle)
@@ -292,7 +294,7 @@ class AlertsFragment : Fragment() {
                     layoutParams = imgParams
                 }
 
-                // Async fetch image
+                // Async fetch image safely
                 loadAlertThumbnailAsync(alert.eventId, thumbnailView)
 
                 val textLayout = LinearLayout(requireContext()).apply {
@@ -345,6 +347,7 @@ class AlertsFragment : Fragment() {
     }
 
     private fun loadAlertThumbnailAsync(eventId: String, imageView: ImageView) {
+        if (!isAdded) return
         val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
         val serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
@@ -378,15 +381,16 @@ class AlertsFragment : Fragment() {
     }
 
     private fun markAllAlertsAsRead() {
+        if (!isAdded) return
         val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
         val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
         val serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
         val regToken = prefs.getString("registration_token", "") ?: ""
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val dao = AlertDatabase.getDatabase(requireContext()).alertDao()
+            val dbHelper = SmartGuardDatabaseHelper.getInstance(requireContext())
             withContext(Dispatchers.IO) {
-                dao.markAllAsRead()
+                dbHelper.markAllAsRead()
                 try {
                     val jsonBody = JSONObject().put("mark_all", true).toString()
                     val requestBody = jsonBody.toRequestBody("application/json".toMediaTypeOrNull())
@@ -401,12 +405,14 @@ class AlertsFragment : Fragment() {
 
                     client.newCall(requestBuilder.build()).execute().close()
                 } catch (e: Exception) {
-                    // Ignore offline sync error
+                    // Ignore offline sync error as SQLite DB is already updated locally
                 }
             }
 
-            loadAndRenderLocalAlerts()
-            Toast.makeText(requireContext(), "All alerts marked as read", Toast.LENGTH_SHORT).show()
+            if (isAdded) {
+                loadAndRenderLocalAlerts()
+                Toast.makeText(requireContext(), "All alerts marked as read", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }
