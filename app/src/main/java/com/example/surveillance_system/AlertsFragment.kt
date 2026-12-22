@@ -122,14 +122,15 @@ class AlertsFragment : Fragment() {
         val regToken = prefs.getString("registration_token", "") ?: ""
 
         viewLifecycleOwner.lifecycleScope.launch {
-            // First load and render from SQLite database immediately
+            // Render local alerts first
             loadAndRenderLocalAlerts()
 
-            // Fetch latest alerts from Flask backend safely
+            // Fetch alerts from Flask backend safely
             try {
                 val responseJson = withContext(Dispatchers.IO) {
                     val requestBuilder = Request.Builder()
                         .url("$serverUrl/api/unknown_alerts")
+                        .header("Cache-Control", "no-cache, no-store")
                         .get()
 
                     if (regToken.isNotEmpty()) {
@@ -151,7 +152,7 @@ class AlertsFragment : Fragment() {
                             if (existing == null) {
                                 dbHelper.insertOrUpdate(entity)
                             } else {
-                                // Preserve local isRead status if existing
+                                // Update record while preserving read status
                                 dbHelper.insertOrUpdate(entity.copy(isRead = existing.isRead))
                             }
                         }
@@ -159,7 +160,7 @@ class AlertsFragment : Fragment() {
                 }
 
             } catch (e: Exception) {
-                // Safely catch network issues and display local database records
+                // Ignore network failure and display existing local records
             }
 
             if (isAdded) {
@@ -171,31 +172,13 @@ class AlertsFragment : Fragment() {
 
     private fun parseAlertsJson(jsonStr: String): List<AlertEntity> {
         val list = mutableListOf<AlertEntity>()
-        val dateFormat = SimpleDateFormat("MMM dd, yyyy · hh:mm a", Locale.getDefault())
 
         try {
             val array = JSONArray(jsonStr)
             for (i in 0 until array.length()) {
                 val obj = array.optJSONObject(i) ?: continue
-                val eventId = obj.optString("event_id")
-                if (eventId.isEmpty()) continue
-
-                val title = obj.optString("title", "UNKNOWN PERSON DETECTED")
-                val timestamp = obj.optLong("timestamp", System.currentTimeMillis())
-                val isRead = obj.optBoolean("is_read", false)
-                val dateText = obj.optString("date_text", dateFormat.format(Date(timestamp)))
-                val imageUrl = "$eventId/image"
-
-                list.add(
-                    AlertEntity(
-                        eventId = eventId,
-                        title = title,
-                        timestamp = timestamp,
-                        dateText = dateText,
-                        isRead = isRead,
-                        imageUrl = imageUrl
-                    )
-                )
+                val alert = parseSingleAlertObject(obj) ?: continue
+                list.add(alert)
             }
         } catch (e: Exception) {
             try {
@@ -204,31 +187,71 @@ class AlertsFragment : Fragment() {
                 if (array != null) {
                     for (i in 0 until array.length()) {
                         val obj = array.optJSONObject(i) ?: continue
-                        val eventId = obj.optString("event_id")
-                        if (eventId.isEmpty()) continue
-
-                        val title = obj.optString("title", "UNKNOWN PERSON DETECTED")
-                        val timestamp = obj.optLong("timestamp", System.currentTimeMillis())
-                        val isRead = obj.optBoolean("is_read", false)
-                        val dateText = obj.optString("date_text", dateFormat.format(Date(timestamp)))
-
-                        list.add(
-                            AlertEntity(
-                                eventId = eventId,
-                                title = title,
-                                timestamp = timestamp,
-                                dateText = dateText,
-                                isRead = isRead,
-                                imageUrl = "$eventId/image"
-                            )
-                        )
+                        val alert = parseSingleAlertObject(obj) ?: continue
+                        list.add(alert)
                     }
                 }
             } catch (ex: Exception) {
-                // Return empty list on parse failure
+                // Parse failed
             }
         }
         return list
+    }
+
+    private fun parseSingleAlertObject(obj: JSONObject): AlertEntity? {
+        val eventId = obj.optString("event_id", "")
+        if (eventId.isEmpty()) return null
+
+        val title = obj.optString("title", "UNKNOWN PERSON DETECTED")
+        val isRead = obj.optBoolean("read_status", obj.optBoolean("is_read", false))
+
+        val (timestamp, dateText) = parseTimestampData(obj)
+        val imageUrl = "$eventId/image"
+
+        return AlertEntity(
+            eventId = eventId,
+            title = title,
+            timestamp = timestamp,
+            dateText = dateText,
+            isRead = isRead,
+            imageUrl = imageUrl
+        )
+    }
+
+    private fun parseTimestampData(obj: JSONObject): Pair<Long, String> {
+        val captureDate = obj.optString("capture_date", "")
+        val captureTime = obj.optString("capture_time", "")
+        val isoStr = obj.optString("timestamp", obj.optString("created_at", ""))
+
+        if (captureDate.isNotEmpty() && captureTime.isNotEmpty()) {
+            val displayStr = "$captureDate · $captureTime"
+            val millis = parseIsoToMillis(isoStr)
+            return Pair(millis, displayStr)
+        }
+
+        if (isoStr.isNotEmpty()) {
+            val millis = parseIsoToMillis(isoStr)
+            val sdf = SimpleDateFormat("MMM dd, yyyy · hh:mm a", Locale.getDefault())
+            return Pair(millis, sdf.format(Date(millis)))
+        }
+
+        val rawLong = obj.optLong("timestamp", System.currentTimeMillis())
+        val sdf = SimpleDateFormat("MMM dd, yyyy · hh:mm a", Locale.getDefault())
+        return Pair(rawLong, sdf.format(Date(rawLong)))
+    }
+
+    private fun parseIsoToMillis(isoStr: String): Long {
+        if (isoStr.isEmpty()) return System.currentTimeMillis()
+        return try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault())
+            sdf.parse(isoStr)?.time ?: System.currentTimeMillis()
+        } catch (e: Exception) {
+            try {
+                isoStr.toLong()
+            } catch (ex: Exception) {
+                System.currentTimeMillis()
+            }
+        }
     }
 
     private fun loadAndRenderLocalAlerts() {
@@ -237,11 +260,12 @@ class AlertsFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             val dbHelper = SmartGuardDatabaseHelper.getInstance(requireContext())
             val allAlerts = withContext(Dispatchers.IO) { dbHelper.getAllAlerts() }
-            val unreadAlerts = allAlerts.filter { !it.isRead }
+            val sortedAlerts = allAlerts.sortedByDescending { it.timestamp }
+            val unreadAlerts = sortedAlerts.filter { !it.isRead }
 
-            val alertsToDisplay = if (filterUnreadOnly) unreadAlerts else allAlerts
+            val alertsToDisplay = if (filterUnreadOnly) unreadAlerts else sortedAlerts
 
-            tvTotalAlertsCount.text = "Total: ${allAlerts.size}"
+            tvTotalAlertsCount.text = "Total: ${sortedAlerts.size}"
             tvUnreadAlertsCount.text = "Unread: ${unreadAlerts.size}"
 
             containerAlertsList.removeAllViews()
@@ -283,18 +307,19 @@ class AlertsFragment : Fragment() {
                     gravity = android.view.Gravity.CENTER_VERTICAL
                 }
 
-                // Thumbnail Image Frame
+                // Thumbnail Image Frame with Event ID tag binding
                 val thumbnailView = ImageView(requireContext()).apply {
                     contentDescription = "Alert Image Thumbnail"
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     setImageResource(R.drawable.ic_sg_shield_logo)
+                    tag = alert.eventId
                     val imgParams = LinearLayout.LayoutParams(140, 140).apply {
                         marginEnd = 16
                     }
                     layoutParams = imgParams
                 }
 
-                // Async fetch image safely
+                // Async fetch image specifically for this event ID
                 loadAlertThumbnailAsync(alert.eventId, thumbnailView)
 
                 val textLayout = LinearLayout(requireContext()).apply {
@@ -358,6 +383,7 @@ class AlertsFragment : Fragment() {
                 try {
                     val requestBuilder = Request.Builder()
                         .url("$serverUrl/api/unknown_alerts/$eventId/image")
+                        .header("Cache-Control", "no-cache, no-store")
                         .get()
 
                     if (regToken.isNotEmpty()) {
@@ -374,8 +400,11 @@ class AlertsFragment : Fragment() {
                 }
             }
 
-            if (bitmap != null && isAdded) {
+            // Only set bitmap if the target imageView still belongs to this exact eventId
+            if (bitmap != null && isAdded && imageView.tag == eventId) {
                 imageView.setImageBitmap(bitmap)
+            } else if (bitmap == null && isAdded && imageView.tag == eventId) {
+                imageView.setImageResource(R.drawable.ic_sg_shield_logo)
             }
         }
     }
@@ -405,7 +434,7 @@ class AlertsFragment : Fragment() {
 
                     client.newCall(requestBuilder.build()).execute().close()
                 } catch (e: Exception) {
-                    // Ignore offline sync error as SQLite DB is already updated locally
+                    // Ignore offline sync failure
                 }
             }
 
