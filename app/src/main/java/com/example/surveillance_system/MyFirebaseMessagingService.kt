@@ -8,40 +8,72 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import com.example.surveillance_system.data.AlertDatabase
+import com.example.surveillance_system.data.AlertEntity
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        // Safely store the newly generated token in SharedPreferences
         val prefs = getSharedPreferences("SmartGuardAuth", Context.MODE_PRIVATE)
         prefs.edit().putString("latest_fcm_token", token).apply()
-        Log.i("FCM", "New FCM token received and saved securely.")
+        Log.i("FCM", "New FCM token saved.")
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
 
+        val data = remoteMessage.data
+        val eventId = data["event_id"] ?: data["eventId"] ?: "evt_${System.currentTimeMillis()}"
+        val timestamp = data["timestamp"]?.toLongOrNull() ?: System.currentTimeMillis()
+
         val title = remoteMessage.notification?.title 
-            ?: remoteMessage.data["title"] 
-            ?: "Smart Guard AI Alert"
+            ?: data["title"] 
+            ?: "UNKNOWN PERSON DETECTED"
 
         val body = remoteMessage.notification?.body 
-            ?: remoteMessage.data["body"] 
-            ?: "Person detected by surveillance system!"
+            ?: data["body"] 
+            ?: "An unknown person was detected continuously for >60s."
 
-        showNotification(title, body)
+        val dateFormat = SimpleDateFormat("MMM dd, yyyy · hh:mm a", Locale.getDefault())
+        val dateText = dateFormat.format(Date(timestamp))
+
+        val alert = AlertEntity(
+            eventId = eventId,
+            title = title,
+            timestamp = timestamp,
+            dateText = dateText,
+            isRead = false,
+            imageUrl = null
+        )
+
+        // Save to Room DB asynchronously on IO thread & prevent duplicate notification
+        CoroutineScope(Dispatchers.IO).launch {
+            val dao = AlertDatabase.getDatabase(applicationContext).alertDao()
+            val existing = dao.getAlertById(eventId)
+            if (existing == null) {
+                dao.insertOrUpdate(alert)
+                showNotification(eventId, title, body)
+            }
+        }
     }
 
-    private fun showNotification(title: String, message: String) {
+    private fun showNotification(eventId: String, title: String, message: String) {
         val channelId = "smart_guard_surveillance_alerts"
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val intent = Intent(this, AlertDetailActivity::class.java).apply {
+            putExtra("event_id", eventId)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
         val pendingIntent = PendingIntent.getActivity(
-            this, 0, intent,
+            this, eventId.hashCode(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
@@ -53,7 +85,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
                 "Surveillance Security Alerts",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifications when a person is detected by AI camera"
+                description = "Notifications when an unknown person is detected"
             }
             notificationManager.createNotificationChannel(channel)
         }
@@ -67,6 +99,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             .setContentIntent(pendingIntent)
             .build()
 
-        notificationManager.notify(System.currentTimeMillis().toInt(), notification)
+        // Use stable eventId.hashCode() to prevent duplicate notifications for the same event!
+        notificationManager.notify(eventId.hashCode(), notification)
     }
 }
