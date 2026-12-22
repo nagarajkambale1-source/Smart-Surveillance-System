@@ -29,6 +29,16 @@ class LoginActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val prefs = getSharedPreferences("SmartGuardAuth", MODE_PRIVATE)
+        val isLoggedIn = prefs.getBoolean("is_logged_in", false)
+        if (isLoggedIn) {
+            val intent = Intent(this, MainActivity::class.java)
+            startActivity(intent)
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_login)
 
         etUsername = findViewById(R.id.etUsername)
@@ -46,7 +56,6 @@ class LoginActivity : AppCompatActivity() {
         val savedIp = settingsPrefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
         tvLoginServerChip.text = "Server: $savedIp · Connected"
 
-        val prefs = getSharedPreferences("SmartGuardAuth", MODE_PRIVATE)
         val rememberMe = prefs.getBoolean("remember_me", false)
         if (rememberMe) {
             val savedUser = prefs.getString("saved_username", "")
@@ -92,6 +101,7 @@ class LoginActivity : AppCompatActivity() {
 
                 if (isValid) {
                     val editor = prefs.edit()
+                    editor.putBoolean("is_logged_in", true)
                     if (cbRememberMe.isChecked) {
                         editor.putBoolean("remember_me", true)
                         editor.putString("saved_username", username)
