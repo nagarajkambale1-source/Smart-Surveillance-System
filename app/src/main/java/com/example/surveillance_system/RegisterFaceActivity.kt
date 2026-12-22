@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
-import androidx.exifinterface.media.ExifInterface
 import android.os.Bundle
 import android.util.Log
 import android.view.HapticFeedbackConstants
@@ -17,17 +16,28 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.OptIn
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
+import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.Face
+import com.google.mlkit.vision.face.FaceDetection
+import com.google.mlkit.vision.face.FaceDetector
+import com.google.mlkit.vision.face.FaceDetectorOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -58,7 +68,9 @@ class RegisterFaceActivity : AppCompatActivity() {
 
     private lateinit var viewFinder: PreviewView
     private lateinit var viewFaceGuideOval: View
+    private lateinit var tvQualityChip: TextView
     private lateinit var tvCaptureGuidance: TextView
+    private lateinit var progressCaptureBar: LinearProgressIndicator
     private lateinit var tvSampleCount: TextView
     private lateinit var btnCaptureSample: Button
     private lateinit var btnClearSamples: Button
@@ -68,15 +80,11 @@ class RegisterFaceActivity : AppCompatActivity() {
 
     private var imageCapture: ImageCapture? = null
     private lateinit var cameraExecutor: ExecutorService
-    private val capturedSampleFiles = mutableListOf<File>()
+    private lateinit var faceDetector: FaceDetector
 
-    private val guidancePrompts = arrayOf(
-        "Look straight into the camera",
-        "Turn your face slightly to the left",
-        "Turn your face slightly to the right",
-        "Tilt your face slightly upward",
-        "Tilt your face slightly downward"
-    )
+    private val capturedSampleFiles = mutableListOf<File>()
+    private var lastAutoCaptureTime = 0L
+    private var isFaceValidForCapture = false
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
@@ -111,7 +119,9 @@ class RegisterFaceActivity : AppCompatActivity() {
 
         viewFinder = findViewById(R.id.viewFinder)
         viewFaceGuideOval = findViewById(R.id.viewFaceGuideOval)
+        tvQualityChip = findViewById(R.id.tvQualityChip)
         tvCaptureGuidance = findViewById(R.id.tvCaptureGuidance)
+        progressCaptureBar = findViewById(R.id.progressCaptureBar)
         tvSampleCount = findViewById(R.id.tvSampleCount)
         btnCaptureSample = findViewById(R.id.btnCaptureSample)
         btnClearSamples = findViewById(R.id.btnClearSamples)
@@ -120,6 +130,15 @@ class RegisterFaceActivity : AppCompatActivity() {
         progressBarUpload = findViewById(R.id.progressBarUpload)
 
         cameraExecutor = Executors.newSingleThreadExecutor()
+
+        // Configure ML Kit Face Detector with Landmarks & Classification
+        val detectorOptions = FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_ALL)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .enableTracking()
+            .build()
+        faceDetector = FaceDetection.getClient(detectorOptions)
 
         btnStep1Next.setOnClickListener {
             val name = etPersonName.text.toString().trim()
@@ -179,24 +198,157 @@ class RegisterFaceActivity : AppCompatActivity() {
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                 .build()
 
+            val imageAnalysis = ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
+
+            imageAnalysis.setAnalyzer(cameraExecutor) { imageProxy ->
+                processImageForFaceDetection(imageProxy)
+            }
+
             val cameraSelector = CameraSelector.DEFAULT_FRONT_CAMERA
 
             try {
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(
-                    this, cameraSelector, preview, imageCapture
+                    this, cameraSelector, preview, imageCapture, imageAnalysis
                 )
             } catch (exc: Exception) {
-                Log.e("RegisterFace", "Use case binding failed")
+                Log.e("RegisterFace", "CameraX use case binding failed")
             }
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    @OptIn(ExperimentalGetImage::class)
+    private fun processImageForFaceDetection(imageProxy: ImageProxy) {
+        val mediaImage = imageProxy.image
+        if (mediaImage == null) {
+            imageProxy.close()
+            return
+        }
+
+        val inputImage = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+
+        faceDetector.process(inputImage)
+            .addOnSuccessListener { faces ->
+                analyzeFaceAndProvideGuidance(faces, imageProxy.width, imageProxy.height)
+            }
+            .addOnFailureListener {
+                // Ignore transient analysis failure
+            }
+            .addOnCompleteListener {
+                imageProxy.close()
+            }
+    }
+
+    private fun analyzeFaceAndProvideGuidance(faces: List<Face>, imageWidth: Int, imageHeight: Int) {
+        runOnUiThread {
+            if (!::tvCaptureGuidance.isInitialized) return@runOnUiThread
+
+            if (faces.isEmpty()) {
+                isFaceValidForCapture = false
+                tvCaptureGuidance.text = "Face not detected. Position face inside oval."
+                tvCaptureGuidance.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_danger)
+                tvCaptureGuidance.setTextColor(ContextCompat.getColor(this, R.color.danger))
+                tvQualityChip.text = "No Face"
+                tvQualityChip.setTextColor(ContextCompat.getColor(this, R.color.danger))
+                return@runOnUiThread
+            }
+
+            if (faces.size > 1) {
+                isFaceValidForCapture = false
+                tvCaptureGuidance.text = "Multiple faces detected! Register one person at a time."
+                tvCaptureGuidance.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_danger)
+                tvCaptureGuidance.setTextColor(ContextCompat.getColor(this, R.color.danger))
+                tvQualityChip.text = "Multiple"
+                tvQualityChip.setTextColor(ContextCompat.getColor(this, R.color.danger))
+                return@runOnUiThread
+            }
+
+            val face = faces[0]
+            val bounds = face.boundingBox
+
+            // Distance / Bounding Box size check
+            val faceWidthRatio = bounds.width().toFloat() / imageWidth.coerceAtLeast(1)
+            if (faceWidthRatio < 0.22f) {
+                isFaceValidForCapture = false
+                tvCaptureGuidance.text = "Move closer to the camera"
+                tvCaptureGuidance.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_card)
+                tvCaptureGuidance.setTextColor(ContextCompat.getColor(this, R.color.warning))
+                tvQualityChip.text = "Too Far"
+                return@runOnUiThread
+            }
+
+            if (faceWidthRatio > 0.70f) {
+                isFaceValidForCapture = false
+                tvCaptureGuidance.text = "Move slightly farther away"
+                tvCaptureGuidance.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_card)
+                tvCaptureGuidance.setTextColor(ContextCompat.getColor(this, R.color.warning))
+                tvQualityChip.text = "Too Close"
+                return@runOnUiThread
+            }
+
+            val rotY = face.headEulerAngleY // Left/Right turn
+            val rotX = face.headEulerAngleX // Up/Down pitch
+            val count = capturedSampleFiles.size
+
+            // 5-Step Guided Posture Sequence
+            val targetPrompt: String
+            val isAngleCorrect: Boolean
+
+            when {
+                count < 6 -> {
+                    targetPrompt = "Step 1/5: Look straight into the camera"
+                    isAngleCorrect = Math.abs(rotY) <= 12f && Math.abs(rotX) <= 12f
+                }
+                count < 12 -> {
+                    targetPrompt = "Step 2/5: Turn your head slightly to the left"
+                    isAngleCorrect = rotY < -12f
+                }
+                count < 18 -> {
+                    targetPrompt = "Step 3/5: Turn your head slightly to the right"
+                    isAngleCorrect = rotY > 12f
+                }
+                count < 24 -> {
+                    targetPrompt = "Step 4/5: Look slightly upward"
+                    isAngleCorrect = rotX > 10f
+                }
+                else -> {
+                    targetPrompt = "Step 5/5: Look slightly downward"
+                    isAngleCorrect = rotX < -10f
+                }
+            }
+
+            if (!isAngleCorrect) {
+                isFaceValidForCapture = false
+                tvCaptureGuidance.text = targetPrompt
+                tvCaptureGuidance.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_card)
+                tvCaptureGuidance.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+                tvQualityChip.text = "Adjust Angle"
+                tvQualityChip.setTextColor(ContextCompat.getColor(this, R.color.warning))
+            } else {
+                isFaceValidForCapture = true
+                tvCaptureGuidance.text = "✓ Hold still! Perfect posture."
+                tvCaptureGuidance.background = ContextCompat.getDrawable(this, R.drawable.bg_sg_pill_success)
+                tvCaptureGuidance.setTextColor(ContextCompat.getColor(this, R.color.success))
+                tvQualityChip.text = "Quality OK"
+                tvQualityChip.setTextColor(ContextCompat.getColor(this, R.color.success))
+
+                // Auto-capture when posture holds still for 800ms
+                val now = System.currentTimeMillis()
+                if (now - lastAutoCaptureTime >= 800L && capturedSampleFiles.size < 30) {
+                    lastAutoCaptureTime = now
+                    takePhotoSample()
+                }
+            }
+        }
     }
 
     private fun takePhotoSample() {
         val imageCapture = imageCapture ?: return
 
         if (capturedSampleFiles.size >= 30) {
-            Toast.makeText(this, "Maximum 30 samples reached. Ready to submit!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Maximum 30 samples reached. Ready to register face!", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -213,9 +365,6 @@ class RegisterFaceActivity : AppCompatActivity() {
             object : ImageCapture.OnImageSavedCallback {
                 override fun onError(exc: ImageCaptureException) {
                     Log.e("RegisterFace", "Photo capture failed")
-                    runOnUiThread {
-                        Toast.makeText(baseContext, "Capture failed", Toast.LENGTH_SHORT).show()
-                    }
                 }
 
                 override fun onImageSaved(output: ImageCapture.OutputFileResults) {
@@ -224,8 +373,6 @@ class RegisterFaceActivity : AppCompatActivity() {
                     capturedSampleFiles.add(photoFile)
                     runOnUiThread {
                         updateSampleCountDisplay()
-                        val promptIndex = capturedSampleFiles.size % guidancePrompts.size
-                        tvCaptureGuidance.text = guidancePrompts[promptIndex]
                     }
                 }
             }
@@ -278,7 +425,11 @@ class RegisterFaceActivity : AppCompatActivity() {
             if (file.exists()) totalBytes += file.length()
         }
         val sizeMb = totalBytes / (1024f * 1024f)
-        tvSampleCount.text = String.format(Locale.getDefault(), "Samples Captured: %d / 25 (Total: %.2f MB)", capturedSampleFiles.size, sizeMb)
+        val count = capturedSampleFiles.size
+        progressCaptureBar.progress = count
+        tvSampleCount.text = String.format(Locale.getDefault(), "Samples Captured: %d / 30 (%.2f MB)", count, sizeMb)
+
+        btnSubmitRegistration.isEnabled = count >= 5
     }
 
     private fun clearCapturedSamples() {
@@ -286,7 +437,7 @@ class RegisterFaceActivity : AppCompatActivity() {
             if (file.exists()) file.delete()
         }
         capturedSampleFiles.clear()
-        tvCaptureGuidance.text = guidancePrompts[0]
+        tvCaptureGuidance.text = "Position your face inside the oval guide"
         updateSampleCountDisplay()
         Toast.makeText(this, "Captured samples cleared", Toast.LENGTH_SHORT).show()
     }
@@ -433,6 +584,7 @@ class RegisterFaceActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         cameraExecutor.shutdown()
+        faceDetector.close()
         clearCapturedSamples()
     }
 }
