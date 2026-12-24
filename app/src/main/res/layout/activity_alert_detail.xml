@@ -89,11 +89,21 @@
                     android:text="UNKNOWN PERSON DETECTED" />
 
                 <TextView
+                    android:id="@+id/tvDetailLocation"
+                    style="@style/SG.Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="Location: Main Camera"
+                    android:textColor="@color/brand_glow"
+                    android:textSize="15sp" />
+
+                <TextView
                     android:id="@+id/tvDetailEventId"
                     style="@style/SG.Text.Body"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_marginTop="8dp"
                     android:text="Event ID: evt_00000"
                     android:textColor="@color/text_primary" />
 
@@ -112,10 +122,20 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Status: Read"
-                    android:textColor="@color/brand_glow" />
+                    android:textColor="@color/text_secondary" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <!-- Open Live Camera View Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnOpenLiveCamera"
+            style="@style/SG.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="20dp"
+            android:text="Open Camera Live View"
+            app:icon="@android:drawable/ic_menu_camera" />
 
         <!-- Toggle Read Status Button -->
         <com.google.android.material.button.MaterialButton
@@ -123,7 +143,7 @@
             style="@style/SG.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="12dp"
             android:text="Mark as Unread" />
 
         <!-- Delete Screenshot Button -->

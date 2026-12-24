@@ -10,5 +10,7 @@ data class AlertEntity(
     val timestamp: Long,
     val dateText: String,
     val isRead: Boolean = false,
-    val imageUrl: String? = null
+    val imageUrl: String? = null,
+    val cameraId: String? = null,
+    val cameraName: String? = null
 )

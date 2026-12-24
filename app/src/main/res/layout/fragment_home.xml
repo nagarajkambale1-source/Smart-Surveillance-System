@@ -60,11 +60,127 @@
                     android:textStyle="bold" />
             </RelativeLayout>
 
-            <!-- Hero Live Feed Card (16:9) -->
+            <!-- Dashboard Multi-Camera Summary Header Card -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
+                style="@style/SG.Card.Elevated">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SG.Text.Overline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Total Cameras" />
+
+                        <TextView
+                            android:id="@+id/tvTotalCamerasCount"
+                            style="@style/SG.Text.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="1"
+                            android:textColor="@color/text_primary" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SG.Text.Overline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Active" />
+
+                        <TextView
+                            android:id="@+id/tvActiveCamerasCount"
+                            style="@style/SG.Text.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="1"
+                            android:textColor="@color/success" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/SG.Text.Overline"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Offline" />
+
+                        <TextView
+                            android:id="@+id/tvOfflineCamerasCount"
+                            style="@style/SG.Text.Title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="0"
+                            android:textColor="@color/danger" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Multi-Camera Dashboard Grid Section -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp">
+
+                <TextView
+                    style="@style/SG.Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Monitored Cameras" />
+
+                <TextView
+                    android:id="@+id/tvGridAutoRefreshStatus"
+                    style="@style/SG.Text.Overline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:text="Auto-sync active"
+                    android:textColor="@color/brand_glow" />
+            </RelativeLayout>
+
+            <!-- Container for Responsive Multi-Camera Grid Cards -->
+            <LinearLayout
+                android:id="@+id/containerCameraGrid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical" />
+
+            <!-- Hero Live Feed Card (Legacy/Featured Stream) -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 style="@style/SG.Card.Elevated">
 
                 <LinearLayout
@@ -146,7 +262,7 @@
                             style="@style/SG.Text.Overline"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="People Now" />
+                            android:text="Total People Now" />
 
                         <TextView
                             android:id="@+id/tvStatPeopleCount"

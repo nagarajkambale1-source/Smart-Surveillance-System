@@ -34,14 +34,12 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val data = remoteMessage.data
         val eventId = data["event_id"] ?: data["eventId"] ?: "evt_${System.currentTimeMillis()}"
         val timestamp = data["timestamp"]?.toLongOrNull() ?: System.currentTimeMillis()
+        val cameraId = data["camera_id"] ?: data["cameraId"] ?: "front"
+        val cameraName = data["camera_name"] ?: data["cameraName"] ?: "Main Camera"
 
         val title = remoteMessage.notification?.title 
             ?: data["title"] 
             ?: "UNKNOWN PERSON DETECTED"
-
-        val body = remoteMessage.notification?.body 
-            ?: data["body"] 
-            ?: "An unknown person was detected continuously for >60s."
 
         val dateFormat = SimpleDateFormat("MMM dd, yyyy · hh:mm a", Locale.getDefault())
         val dateText = dateFormat.format(Date(timestamp))
@@ -52,7 +50,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             timestamp = timestamp,
             dateText = dateText,
             isRead = false,
-            imageUrl = null
+            imageUrl = "$eventId/image",
+            cameraId = cameraId,
+            cameraName = cameraName
         )
 
         // Save to SQLite DB asynchronously on IO thread & prevent duplicate notification
@@ -61,7 +61,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
             val existing = dbHelper.getAlertById(eventId)
             if (existing == null) {
                 dbHelper.insertOrUpdate(alert)
-                showNotification(eventId, title, body)
+                showNotification(eventId, title, "Location: $cameraName · $dateText")
             }
         }
     }

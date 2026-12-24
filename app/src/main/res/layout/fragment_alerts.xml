@@ -78,37 +78,65 @@
                 </RelativeLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Segmented Filter Control -->
+            <!-- Segmented Filter Control & Camera Filter Dropdown -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_sg_card"
-                android:orientation="horizontal"
-                android:padding="4dp">
+                android:orientation="vertical">
 
-                <TextView
-                    android:id="@+id/btnFilterAllAlerts"
-                    android:layout_width="0dp"
-                    android:layout_height="36dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_sg_button_primary"
-                    android:gravity="center"
-                    android:text="All"
-                    android:textColor="@color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_sg_card"
+                    android:orientation="horizontal"
+                    android:padding="4dp">
 
-                <TextView
-                    android:id="@+id/btnFilterUnreadAlerts"
-                    android:layout_width="0dp"
-                    android:layout_height="36dp"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Unread"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/btnFilterAllAlerts"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_sg_button_primary"
+                        android:gravity="center"
+                        android:text="All Status"
+                        android:textColor="@color/white"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnFilterUnreadAlerts"
+                        android:layout_width="0dp"
+                        android:layout_height="36dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="Unread Only"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp">
+
+                    <TextView
+                        style="@style/SG.Text.Overline"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:text="Camera Filter:" />
+
+                    <Spinner
+                        android:id="@+id/spinnerCameraAlertFilter"
+                        android:layout_width="200dp"
+                        android:layout_height="38dp"
+                        android:layout_alignParentEnd="true"
+                        android:background="@drawable/bg_sg_card"
+                        android:paddingHorizontal="8dp" />
+                </RelativeLayout>
+
             </LinearLayout>
 
             <!-- Alerts Container -->

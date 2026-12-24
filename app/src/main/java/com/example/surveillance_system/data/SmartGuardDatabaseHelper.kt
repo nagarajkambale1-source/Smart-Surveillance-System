@@ -9,7 +9,7 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
 
     companion object {
         private const val DATABASE_NAME = "smart_guard_alerts.db"
-        private const val DATABASE_VERSION = 1
+        private const val DATABASE_VERSION = 2
 
         const val TABLE_ALERTS = "unknown_alerts"
         const val COLUMN_EVENT_ID = "eventId"
@@ -18,6 +18,8 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
         const val COLUMN_DATE_TEXT = "dateText"
         const val COLUMN_IS_READ = "isRead"
         const val COLUMN_IMAGE_URL = "imageUrl"
+        const val COLUMN_CAMERA_ID = "cameraId"
+        const val COLUMN_CAMERA_NAME = "cameraName"
 
         @Volatile
         private var instance: SmartGuardDatabaseHelper? = null
@@ -37,15 +39,23 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
                 $COLUMN_TIMESTAMP INTEGER NOT NULL,
                 $COLUMN_DATE_TEXT TEXT NOT NULL,
                 $COLUMN_IS_READ INTEGER NOT NULL DEFAULT 0,
-                $COLUMN_IMAGE_URL TEXT
+                $COLUMN_IMAGE_URL TEXT,
+                $COLUMN_CAMERA_ID TEXT,
+                $COLUMN_CAMERA_NAME TEXT
             )
         """.trimIndent()
         db.execSQL(createTableQuery)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_ALERTS")
-        onCreate(db)
+        if (oldVersion < 2) {
+            try {
+                db.execSQL("ALTER TABLE $TABLE_ALERTS ADD COLUMN $COLUMN_CAMERA_ID TEXT")
+                db.execSQL("ALTER TABLE $TABLE_ALERTS ADD COLUMN $COLUMN_CAMERA_NAME TEXT")
+            } catch (e: Exception) {
+                // Column already exists or fallback recreate
+            }
+        }
     }
 
     fun getAllAlerts(): List<AlertEntity> {
@@ -67,8 +77,13 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
             val dateIndex = c.getColumnIndexOrThrow(COLUMN_DATE_TEXT)
             val readIndex = c.getColumnIndexOrThrow(COLUMN_IS_READ)
             val imgIndex = c.getColumnIndexOrThrow(COLUMN_IMAGE_URL)
+            val camIdIndex = c.getColumnIndex(COLUMN_CAMERA_ID)
+            val camNameIndex = c.getColumnIndex(COLUMN_CAMERA_NAME)
 
             while (c.moveToNext()) {
+                val camId = if (camIdIndex >= 0 && !c.isNull(camIdIndex)) c.getString(camIdIndex) else null
+                val camName = if (camNameIndex >= 0 && !c.isNull(camNameIndex)) c.getString(camNameIndex) else null
+
                 list.add(
                     AlertEntity(
                         eventId = c.getString(idIndex),
@@ -76,7 +91,9 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
                         timestamp = c.getLong(tsIndex),
                         dateText = c.getString(dateIndex),
                         isRead = c.getInt(readIndex) == 1,
-                        imageUrl = if (c.isNull(imgIndex)) null else c.getString(imgIndex)
+                        imageUrl = if (c.isNull(imgIndex)) null else c.getString(imgIndex),
+                        cameraId = camId,
+                        cameraName = camName
                     )
                 )
             }
@@ -108,6 +125,11 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
                 val dateIndex = c.getColumnIndexOrThrow(COLUMN_DATE_TEXT)
                 val readIndex = c.getColumnIndexOrThrow(COLUMN_IS_READ)
                 val imgIndex = c.getColumnIndexOrThrow(COLUMN_IMAGE_URL)
+                val camIdIndex = c.getColumnIndex(COLUMN_CAMERA_ID)
+                val camNameIndex = c.getColumnIndex(COLUMN_CAMERA_NAME)
+
+                val camId = if (camIdIndex >= 0 && !c.isNull(camIdIndex)) c.getString(camIdIndex) else null
+                val camName = if (camNameIndex >= 0 && !c.isNull(camNameIndex)) c.getString(camNameIndex) else null
 
                 return AlertEntity(
                     eventId = c.getString(idIndex),
@@ -115,7 +137,9 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
                     timestamp = c.getLong(tsIndex),
                     dateText = c.getString(dateIndex),
                     isRead = c.getInt(readIndex) == 1,
-                    imageUrl = if (c.isNull(imgIndex)) null else c.getString(imgIndex)
+                    imageUrl = if (c.isNull(imgIndex)) null else c.getString(imgIndex),
+                    cameraId = camId,
+                    cameraName = camName
                 )
             }
         }
@@ -131,6 +155,8 @@ class SmartGuardDatabaseHelper(context: Context) : SQLiteOpenHelper(context, DAT
             put(COLUMN_DATE_TEXT, alert.dateText)
             put(COLUMN_IS_READ, if (alert.isRead) 1 else 0)
             put(COLUMN_IMAGE_URL, alert.imageUrl)
+            put(COLUMN_CAMERA_ID, alert.cameraId)
+            put(COLUMN_CAMERA_NAME, alert.cameraName)
         }
         db.insertWithOnConflict(TABLE_ALERTS, null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }

@@ -1,6 +1,7 @@
 package com.example.surveillance_system
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
@@ -29,9 +30,11 @@ class AlertDetailActivity : AppCompatActivity() {
     private lateinit var btnBackDetail: Button
     private lateinit var ivDetailImage: ImageView
     private lateinit var progressBarDetailImage: ProgressBar
+    private lateinit var tvDetailLocation: TextView
     private lateinit var tvDetailEventId: TextView
     private lateinit var tvDetailTimestamp: TextView
     private lateinit var tvDetailStatus: TextView
+    private lateinit var btnOpenLiveCamera: Button
     private lateinit var btnToggleReadStatus: Button
     private lateinit var btnDeleteScreenshot: Button
 
@@ -50,9 +53,11 @@ class AlertDetailActivity : AppCompatActivity() {
         btnBackDetail = findViewById(R.id.btnBackDetail)
         ivDetailImage = findViewById(R.id.ivDetailImage)
         progressBarDetailImage = findViewById(R.id.progressBarDetailImage)
+        tvDetailLocation = findViewById(R.id.tvDetailLocation)
         tvDetailEventId = findViewById(R.id.tvDetailEventId)
         tvDetailTimestamp = findViewById(R.id.tvDetailTimestamp)
         tvDetailStatus = findViewById(R.id.tvDetailStatus)
+        btnOpenLiveCamera = findViewById(R.id.btnOpenLiveCamera)
         btnToggleReadStatus = findViewById(R.id.btnToggleReadStatus)
         btnDeleteScreenshot = findViewById(R.id.btnDeleteScreenshot)
 
@@ -68,6 +73,15 @@ class AlertDetailActivity : AppCompatActivity() {
 
         btnDeleteScreenshot.setOnClickListener {
             confirmAndDeleteScreenshot()
+        }
+
+        btnOpenLiveCamera.setOnClickListener {
+            val alert = currentAlert
+            val intent = Intent(this, CameraMonitorActivity::class.java).apply {
+                putExtra("camera_id", alert?.cameraId ?: "front")
+                putExtra("camera_name", alert?.cameraName ?: "Main Camera")
+            }
+            startActivity(intent)
         }
 
         if (currentEventId.isNotEmpty()) {
@@ -88,6 +102,7 @@ class AlertDetailActivity : AppCompatActivity() {
 
             val alert = currentAlert
             if (alert != null) {
+                tvDetailLocation.text = "Location: ${alert.cameraName ?: "Main Camera"}"
                 tvDetailEventId.text = "Event ID: ${alert.eventId}"
                 tvDetailTimestamp.text = "Date & Time: ${alert.dateText}"
 
@@ -103,6 +118,7 @@ class AlertDetailActivity : AppCompatActivity() {
                 updateStatusUI()
                 loadCapturedImage(alert.eventId)
             } else {
+                tvDetailLocation.text = "Location: Main Camera"
                 tvDetailEventId.text = "Event ID: $currentEventId"
                 tvDetailTimestamp.text = "Date & Time: --"
                 loadCapturedImage(currentEventId)

@@ -7,9 +7,12 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
@@ -46,10 +49,13 @@ class AlertsFragment : Fragment() {
     private lateinit var btnMarkAllRead: Button
     private lateinit var btnFilterAllAlerts: TextView
     private lateinit var btnFilterUnreadAlerts: TextView
+    private lateinit var spinnerCameraAlertFilter: Spinner
     private lateinit var containerAlertsList: LinearLayout
     private lateinit var layoutAlertsEmpty: LinearLayout
 
     private var filterUnreadOnly = false
+    private var selectedCameraFilter = "All Cameras"
+    private val availableCameraNames = mutableListOf("All Cameras")
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -63,6 +69,7 @@ class AlertsFragment : Fragment() {
         btnMarkAllRead = view.findViewById(R.id.btnMarkAllRead)
         btnFilterAllAlerts = view.findViewById(R.id.btnFilterAllAlerts)
         btnFilterUnreadAlerts = view.findViewById(R.id.btnFilterUnreadAlerts)
+        spinnerCameraAlertFilter = view.findViewById(R.id.spinnerCameraAlertFilter)
         containerAlertsList = view.findViewById(R.id.containerAlertsList)
         layoutAlertsEmpty = view.findViewById(R.id.layoutAlertsEmpty)
 
@@ -86,6 +93,7 @@ class AlertsFragment : Fragment() {
             markAllAlertsAsRead()
         }
 
+        fetchCameraFilterList()
         syncAndRenderAlerts()
 
         return view
@@ -113,6 +121,76 @@ class AlertsFragment : Fragment() {
         }
     }
 
+    private fun fetchCameraFilterList() {
+        if (!isAdded) return
+        val prefs = requireActivity().getSharedPreferences("SmartGuardSettings", Context.MODE_PRIVATE)
+        val savedIp = prefs.getString("server_ip", "10.20.21.10") ?: "10.20.21.10"
+        val serverUrl = if (savedIp.startsWith("http")) savedIp else "http://$savedIp:5000"
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                val responseJson = withContext(Dispatchers.IO) {
+                    val request = Request.Builder()
+                        .url("$serverUrl/api/cameras")
+                        .get()
+                        .build()
+
+                    client.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) return@withContext "[]"
+                        response.body?.string() ?: "[]"
+                    }
+                }
+
+                val dbHelper = SmartGuardDatabaseHelper.getInstance(requireContext())
+                val localAlerts = withContext(Dispatchers.IO) { dbHelper.getAllAlerts() }
+                val dbCamNames = localAlerts.mapNotNull { it.cameraName }.filter { it.isNotEmpty() }
+
+                availableCameraNames.clear()
+                availableCameraNames.add("All Cameras")
+
+                try {
+                    val jsonObj = JSONObject(responseJson)
+                    val array = jsonObj.optJSONArray("cameras") ?: JSONArray()
+                    for (i in 0 until array.length()) {
+                        val obj = array.optJSONObject(i) ?: continue
+                        val name = obj.optString("camera_name", "")
+                        if (name.isNotEmpty() && !availableCameraNames.contains(name)) {
+                            availableCameraNames.add(name)
+                        }
+                    }
+                } catch (e: Exception) {
+                    // Ignore JSON parse error
+                }
+
+                for (name in dbCamNames) {
+                    if (!availableCameraNames.contains(name)) {
+                        availableCameraNames.add(name)
+                    }
+                }
+
+                if (isAdded) {
+                    val adapter = ArrayAdapter(
+                        requireContext(),
+                        android.R.layout.simple_spinner_dropdown_item,
+                        availableCameraNames
+                    )
+                    spinnerCameraAlertFilter.adapter = adapter
+
+                    spinnerCameraAlertFilter.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                        override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                            selectedCameraFilter = availableCameraNames[position]
+                            loadAndRenderLocalAlerts()
+                        }
+
+                        override fun onNothingSelected(parent: AdapterView<*>?) {}
+                    }
+                }
+            } catch (e: Exception) {
+                // Ignore filter setup failure
+            }
+        }
+    }
+
     private fun syncAndRenderAlerts() {
         if (::swipeRefreshAlerts.isInitialized) swipeRefreshAlerts.isRefreshing = true
 
@@ -122,10 +200,8 @@ class AlertsFragment : Fragment() {
         val regToken = prefs.getString("registration_token", "") ?: ""
 
         viewLifecycleOwner.lifecycleScope.launch {
-            // Render local alerts first
             loadAndRenderLocalAlerts()
 
-            // Fetch alerts from Flask backend safely
             try {
                 val responseJson = withContext(Dispatchers.IO) {
                     val requestBuilder = Request.Builder()
@@ -152,7 +228,6 @@ class AlertsFragment : Fragment() {
                             if (existing == null) {
                                 dbHelper.insertOrUpdate(entity)
                             } else {
-                                // Update record while preserving read status
                                 dbHelper.insertOrUpdate(entity.copy(isRead = existing.isRead))
                             }
                         }
@@ -160,7 +235,7 @@ class AlertsFragment : Fragment() {
                 }
 
             } catch (e: Exception) {
-                // Ignore network failure and display existing local records
+                // Ignore network failure
             }
 
             if (isAdded) {
@@ -204,6 +279,8 @@ class AlertsFragment : Fragment() {
 
         val title = obj.optString("title", "UNKNOWN PERSON DETECTED")
         val isRead = obj.optBoolean("read_status", obj.optBoolean("is_read", false))
+        val camId = obj.optString("camera_id", "front")
+        val camName = obj.optString("camera_name", "Main Camera")
 
         val (timestamp, dateText) = parseTimestampData(obj)
         val imageUrl = "$eventId/image"
@@ -214,7 +291,9 @@ class AlertsFragment : Fragment() {
             timestamp = timestamp,
             dateText = dateText,
             isRead = isRead,
-            imageUrl = imageUrl
+            imageUrl = imageUrl,
+            cameraId = camId,
+            cameraName = camName
         )
     }
 
@@ -261,11 +340,18 @@ class AlertsFragment : Fragment() {
             val dbHelper = SmartGuardDatabaseHelper.getInstance(requireContext())
             val allAlerts = withContext(Dispatchers.IO) { dbHelper.getAllAlerts() }
             val sortedAlerts = allAlerts.sortedByDescending { it.timestamp }
-            val unreadAlerts = sortedAlerts.filter { !it.isRead }
 
-            val alertsToDisplay = if (filterUnreadOnly) unreadAlerts else sortedAlerts
+            // Filter by Camera
+            val cameraFilteredAlerts = if (selectedCameraFilter == "All Cameras") {
+                sortedAlerts
+            } else {
+                sortedAlerts.filter { it.cameraName == selectedCameraFilter || it.cameraId == selectedCameraFilter }
+            }
 
-            tvTotalAlertsCount.text = "Total: ${sortedAlerts.size}"
+            val unreadAlerts = cameraFilteredAlerts.filter { !it.isRead }
+            val alertsToDisplay = if (filterUnreadOnly) unreadAlerts else cameraFilteredAlerts
+
+            tvTotalAlertsCount.text = "Total: ${cameraFilteredAlerts.size}"
             tvUnreadAlertsCount.text = "Unread: ${unreadAlerts.size}"
 
             containerAlertsList.removeAllViews()
@@ -334,11 +420,19 @@ class AlertsFragment : Fragment() {
                     setTypeface(null, if (!alert.isRead) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
                 }
 
+                val locationView = TextView(requireContext()).apply {
+                    text = "Location: ${alert.cameraName ?: "Main Camera"}"
+                    setTextColor(ContextCompat.getColor(context, R.color.brand_glow))
+                    textSize = 12f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    setPadding(0, 2, 0, 0)
+                }
+
                 val dateView = TextView(requireContext()).apply {
                     text = alert.dateText
                     setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
                     textSize = 12f
-                    setPadding(0, 4, 0, 0)
+                    setPadding(0, 2, 0, 0)
                 }
 
                 val eventIdView = TextView(requireContext()).apply {
@@ -349,6 +443,7 @@ class AlertsFragment : Fragment() {
                 }
 
                 textLayout.addView(titleView)
+                textLayout.addView(locationView)
                 textLayout.addView(dateView)
                 textLayout.addView(eventIdView)
 
@@ -400,7 +495,6 @@ class AlertsFragment : Fragment() {
                 }
             }
 
-            // Only set bitmap if the target imageView still belongs to this exact eventId
             if (bitmap != null && isAdded && imageView.tag == eventId) {
                 imageView.setImageBitmap(bitmap)
             } else if (bitmap == null && isAdded && imageView.tag == eventId) {
